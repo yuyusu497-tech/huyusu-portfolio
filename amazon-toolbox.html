@@ -1,0 +1,1415 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>亚马逊 AI 工具箱</title>
+<style>
+  @font-face { font-family: "MiSans UI"; font-weight: 300; font-display: swap; src: local("MiSans Light"), local("MiSans-Light"), url("https://cdn.jsdelivr.net/npm/misans@4.1.0/lib/Normal/MiSans-Light.ttf") format("truetype"); }
+  @font-face { font-family: "MiSans UI"; font-weight: 400; font-display: swap; src: local("MiSans Regular"), local("MiSans-Regular"), url("https://cdn.jsdelivr.net/npm/misans@4.1.0/lib/Normal/MiSans-Regular.ttf") format("truetype"); }
+  @font-face { font-family: "MiSans UI"; font-weight: 500; font-display: swap; src: local("MiSans Medium"), local("MiSans-Medium"), url("https://cdn.jsdelivr.net/npm/misans@4.1.0/lib/Normal/MiSans-Medium.ttf") format("truetype"); }
+  @font-face { font-family: "MiSans UI"; font-weight: 600; font-display: swap; src: local("MiSans Semibold"), local("MiSans-Semibold"), url("https://cdn.jsdelivr.net/npm/misans@4.1.0/lib/Normal/MiSans-Semibold.ttf") format("truetype"); }
+  /*
+    UI 规范：参照 Ant Design 设计规范
+    - 字号阶梯 12 / 14 / 16 / 20 / 24 / 30 / 38，对应行高 20 / 22 / 24 / 28 / 32 / 38 / 46；正文 14/22
+    - 间距以 8 为基本单位：4 / 8 / 12 / 16 / 24 / 32 / 48
+    - 控件高度 24（小）/ 32（中）/ 40（大）；圆角 4（小）/ 6（中）/ 8（大、卡片、浮层）
+    - 文字层级 88% / 65% / 45% / 25%；一级边框 #d9d9d9，分割线 rgba(5,5,5,.06)，布局背景 #f5f5f5
+    - 阴影三层：1 悬停、2 下拉/浮层、3 对话框；页面内的卡片、输入框不加阴影
+    - 一个按钮区最多一个主按钮
+    颜色保持：白色卡片 + 抹茶绿主色
+  */
+  :root {
+    /* 色彩（沿用现有） */
+    --page: #f5f5f3;
+    --card: #ffffff;
+    --fill: rgba(0, 0, 0, .04);          /* 填充色：分段控件轨道、悬停底 */
+    --fill-2: rgba(0, 0, 0, .06);
+    --lime: #c9dc73;                     /* 主色 */
+    --lime-hover: #b9cf58;
+    --lime-active: #a8c043;
+    --lime-soft: #f2f7dc;                /* 主色浅底 */
+    --lime-border: #d9e7a2;              /* 主色浅边框 */
+    --lime-ink: #5f7712;                 /* 主色文字 / 链接 */
+    --lime-focus: rgba(169, 192, 67, .22);
+    --black: #232325;
+    /* 文字层级 */
+    --ink: rgba(0, 0, 0, .88);
+    --ink-2: rgba(0, 0, 0, .65);
+    --ink-3: rgba(0, 0, 0, .45);
+    --ink-4: rgba(0, 0, 0, .25);
+    /* 边框 */
+    --border: #d9d9d9;
+    --split: rgba(5, 5, 5, .06);
+    /* 状态色 */
+    --ok: #5b7a0f; --ok-bg: #f4f9e4; --ok-border: #d6e8a4;
+    --warn: #ad6800; --warn-bg: #fffbe6; --warn-border: #ffe58f;
+    --err: #cf1322; --err-bg: #fff2f0; --err-border: #ffccc7;
+    --info-bg: #fafafa;
+    /* 圆角 */
+    --r-sm: 4px; --r: 6px; --r-lg: 8px;
+    /* 阴影层级 */
+    --shadow-1: 0 1px 2px -2px rgba(0, 0, 0, .16), 0 3px 6px 0 rgba(0, 0, 0, .12), 0 5px 12px 4px rgba(0, 0, 0, .09);
+    --shadow-2: 0 3px 6px -4px rgba(0, 0, 0, .12), 0 6px 16px 0 rgba(0, 0, 0, .08), 0 9px 28px 8px rgba(0, 0, 0, .05);
+    --shadow-3: 0 6px 16px -8px rgba(0, 0, 0, .08), 0 9px 28px 0 rgba(0, 0, 0, .05), 0 12px 48px 16px rgba(0, 0, 0, .03);
+    --accent: var(--lime-ink);
+    --accent-soft: var(--lime-soft);
+    --font: "MiSans UI", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    --ease: cubic-bezier(.645, .045, .355, 1);
+    --ease-out: cubic-bezier(.215, .61, .355, 1);
+    --dur: .2s;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--page); color: var(--ink);
+    font: 14px/22px var(--font); -webkit-font-smoothing: antialiased; caret-color: var(--lime-ink);
+  }
+  ::selection { background: rgba(201, 220, 115, .55); }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, .15); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  :focus-visible { outline: 2px solid var(--lime-hover); outline-offset: 1px; }
+  svg { flex: none; }
+  button, input, textarea, select { font-family: inherit; }
+  button { font: inherit; color: inherit; }
+
+  /* ---------- 布局：通栏顶栏 64px + 居中内容区 ---------- */
+  .app { max-width: none; margin: 0; padding: 0 0 48px; min-height: 100vh; background: none; }
+  main { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- 顶部导航 ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 10; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px;
+    height: 64px; margin: 0 0 24px; padding: 0 max(24px, calc((100% - 1232px) / 2));
+    background: rgba(255, 255, 255, .88); border-bottom: 1px solid var(--split);
+    -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+  }
+  .top-left { display: flex; align-items: center; gap: 16px; min-width: 0; }
+  .brand { display: flex; align-items: center; gap: 8px; font-size: 16px; line-height: 24px; font-weight: 600; white-space: nowrap; color: var(--ink); }
+  .top-title { margin: 0; font-size: 14px; line-height: 22px; font-weight: 400; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 16px; border-left: 1px solid var(--split); }
+  .brand-mark { position: relative; width: 32px; height: 32px; border-radius: var(--r-lg); display: grid; place-items: center; color: var(--ink); background: var(--lime); }
+  .brand-mark::before { content: none; }
+  /* 分段控制器（Segmented）：轨道 + 滑块 */
+  .topnav {
+    position: relative; display: flex; gap: 0; padding: 2px; border-radius: var(--r-lg); justify-self: center;
+    background: var(--fill);
+  }
+  .nav-lens {
+    position: absolute; top: 2px; bottom: 2px; left: 2px; width: 0; border-radius: var(--r); pointer-events: none;
+    background: #fff;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, .03), 0 1px 6px -1px rgba(0, 0, 0, .02), 0 2px 4px 0 rgba(0, 0, 0, .02);
+    transition: left .3s var(--ease), width .3s var(--ease);
+  }
+  .nav-lens::before { content: none; }
+  .nav-lens.moving { transform: none; }
+  .nav-btn {
+    position: relative; z-index: 1; appearance: none; border: 0; background: none; cursor: pointer;
+    height: 36px; padding: 0 16px; border-radius: var(--r); font-size: 14px; line-height: 22px; color: var(--ink-2); white-space: nowrap; transition: color var(--dur) var(--ease);
+  }
+  .nav-btn:hover { color: var(--ink); }
+  .nav-btn.active { color: var(--ink); font-weight: 500; }
+  .top-actions { display: flex; align-items: center; gap: 8px; justify-self: end; }
+  .btn.top { height: 32px; padding: 0 15px; font-size: 14px; gap: 8px; border-radius: var(--r); }
+  .btn.outline { background: #fff; color: var(--ink); border: 1px solid var(--border); box-shadow: 0 2px 0 rgba(0, 0, 0, .02); }
+  .btn.outline:hover { background: #fff; color: var(--lime-ink); border-color: var(--lime-hover); }
+
+  /* ---------- 页头说明 ---------- */
+  .page-desc { margin: 0 0 16px; color: var(--ink-3); font-size: 14px; line-height: 22px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-4); }
+  .dot.on { background: var(--lime-active); box-shadow: 0 0 0 3px var(--lime-soft); }
+
+  /* ---------- 卡片 ---------- */
+  .tab { display: none; }
+  .tab.active { display: block; animation: rise .3s var(--ease-out); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 24px; align-items: stretch; }
+  .grid.even { grid-template-columns: 1fr 1fr; }
+  .stack { display: flex; flex-direction: column; gap: 24px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--split); border-radius: var(--r-lg); padding: 0 24px 24px; min-width: 0;
+  }
+  .grid > .panel { display: flex; flex-direction: column; }
+  .grid > .panel > .btn.block { margin-top: auto; }
+  .grid > .panel > :has(+ .btn.block) { margin-bottom: 24px; }
+  /* 卡片标题栏：高 56，底部分割线 */
+  .panel-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    min-height: 56px; margin: 0 -24px 24px; padding: 0 24px; border-bottom: 1px solid var(--split);
+  }
+  .panel-head h2 { font-size: 16px; line-height: 24px; font-weight: 600; margin: 0; }
+  .panel-head h2 small { font-size: 14px; color: var(--ink-3); font-weight: 400; margin-left: 8px; }
+  .note { font-size: 12px; line-height: 20px; color: var(--ink-3); margin: 8px 0 0; }
+  .sticky { position: sticky; top: 88px; }
+
+  /* ---------- 表单：标签在上，输入框在下（垂直布局） ---------- */
+  .fields { display: grid; gap: 24px; }
+  .fields.two { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .field { display: flex; flex-direction: column; gap: 8px; min-width: 0; background: none; border: 0; padding: 0; }
+  .field-label { display: block; font-size: 14px; line-height: 22px; font-weight: 500; color: var(--ink); }
+  .field-label.row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .field input, .field textarea, .field select {
+    width: 100%; height: 40px; padding: 8px 12px; font: inherit; font-size: 14px; line-height: 22px; color: var(--ink);
+    background: #fff; border: 1px solid var(--border); border-radius: var(--r-lg); outline: 0;
+    transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  }
+  .field input:hover, .field textarea:hover, .field select:hover { border-color: var(--lime-hover); }
+  .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--lime-active); box-shadow: 0 0 0 2px var(--lime-focus); }
+  .field textarea { height: auto; min-height: 142px; resize: vertical; display: block; }
+  .field ::placeholder { color: var(--ink-4); opacity: 1; }
+  .field.select { position: relative; }
+  .field.select select { appearance: none; cursor: pointer; padding-right: 32px; }
+  .field.select svg { position: absolute; right: 12px; bottom: 12px; pointer-events: none; color: var(--ink-4); }
+  /* AI 辅助：文字按钮 + 图标 */
+  .ai-link {
+    appearance: none; border: 0; background: none; height: 24px; padding: 0 7px; margin-right: -7px; border-radius: var(--r-sm); cursor: pointer;
+    font-size: 12px; line-height: 20px; font-weight: 400; color: var(--lime-ink); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+    transition: background var(--dur) var(--ease);
+  }
+  .ai-link:hover { background: var(--lime-soft); }
+  .ai-link:active { background: var(--lime-border); }
+  .ai-link:disabled { color: var(--ink-4); background: none; cursor: not-allowed; }
+
+  /* ---------- 下拉浮层（阴影第 2 层） ---------- */
+  .brand-wrap { position: relative; }
+  .dd { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 60; background: #fff; border-radius: var(--r-lg); box-shadow: var(--shadow-2); overflow: hidden; animation: rise .2s var(--ease-out); }
+  .dd-search { padding: 4px; border-bottom: 1px solid var(--split); }
+  .dd-search input { width: 100%; height: 32px; border: 0; outline: 0; background: var(--fill); border-radius: var(--r); padding: 5px 12px; font: inherit; font-size: 14px; color: var(--ink); }
+  .dd-search input::placeholder { color: var(--ink-4); }
+  .dd-list { max-height: 256px; overflow-y: auto; padding: 4px; display: flex; flex-direction: column; gap: 0; }
+  .dd-item { appearance: none; border: 0; background: none; cursor: pointer; text-align: left; padding: 5px 12px; border-radius: var(--r-sm); font: inherit; font-size: 14px; line-height: 22px; color: var(--ink); display: flex; flex-direction: column; gap: 0; transition: background var(--dur); }
+  .dd-item b { font-weight: 500; }
+  .dd-item small { font-size: 12px; line-height: 20px; color: var(--ink-3); }
+  .dd-item:hover { background: var(--fill); }
+  .dd-item.sel { background: var(--lime-soft); }
+  .dd-empty { padding: 16px; text-align: center; color: var(--ink-3); font-size: 14px; }
+
+  /* ---------- 分段切换 ---------- */
+  .seg { display: inline-flex; padding: 2px; border-radius: var(--r); background: var(--fill); }
+  .seg.full { display: flex; width: 100%; }
+  .seg label { position: relative; flex: 1; text-align: center; height: 28px; padding: 0 12px; border-radius: var(--r-sm); font-size: 14px; line-height: 28px; cursor: pointer; white-space: nowrap; color: var(--ink-2); transition: background var(--dur) var(--ease), color var(--dur); }
+  .seg label:hover { color: var(--ink); background: var(--fill); }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label:has(input:checked) { background: #fff; color: var(--ink); box-shadow: 0 1px 2px 0 rgba(0, 0, 0, .03), 0 1px 6px -1px rgba(0, 0, 0, .02), 0 2px 4px 0 rgba(0, 0, 0, .02); }
+  .seg label:has(input:focus-visible) { outline: 2px solid var(--lime-hover); }
+  .opt { margin-top: 24px; }
+  .opt > span { display: block; font-size: 14px; line-height: 22px; font-weight: 500; color: var(--ink); margin: 0 0 8px; }
+
+  /* ---------- 统计卡（已选站点 + 地图） ---------- */
+  .glow {
+    position: relative; overflow: hidden; border-radius: var(--r-lg); padding: 16px 24px; color: var(--ink);
+    background: linear-gradient(160deg, #f7faeb 0%, #edf3d2 100%); border: 1px solid var(--lime-border);
+  }
+  .glow::after { content: none; }
+  .glow-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+  .glow-label { font-size: 14px; line-height: 22px; color: var(--ink-3); }
+  .glow-num { font-size: 38px; line-height: 46px; font-weight: 500; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .glow-num small { font-size: 14px; line-height: 22px; font-weight: 400; margin-left: 4px; color: var(--ink-3); }
+  .glow-sub { min-height: 22px; font-size: 14px; line-height: 22px; color: var(--lime-ink); font-weight: 500; }
+  .glow-top .glow-sub { padding: 0 0 8px; text-align: right; max-width: 60%; }
+  .site-map { display: block; width: 100%; height: auto; margin-top: 16px; overflow: visible; }
+  .site-map .land circle { fill: rgba(70, 80, 30, .18); }
+  .site-map .ctry circle { fill: rgba(70, 80, 30, .3); transition: fill .3s var(--ease), r .3s var(--ease); }
+  .site-map .ctry.on circle { fill: #9cc21f; r: .46px; }
+  .site-map .pin { opacity: 0; transition: opacity .3s var(--ease); }
+  .site-map .pin.on { opacity: 1; }
+  .site-map .pin-halo { fill: rgba(156, 194, 31, .5); transform-box: fill-box; transform-origin: center; animation: pinPulse 2.4s ease-out infinite; }
+  .site-map .pin-dot { fill: var(--black); stroke: #fff; stroke-width: .55; }
+  @keyframes pinPulse { 0% { transform: scale(.35); opacity: .95; } 100% { transform: scale(1.7); opacity: 0; } }
+
+  /* ---------- 站点多选（可选标签，高 32） ---------- */
+  .markets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .chip {
+    position: relative; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 4px; border-radius: var(--r); cursor: pointer;
+    background: #fff; border: 1px solid var(--border); font-size: 14px; line-height: 22px; color: var(--ink-2); user-select: none;
+    transition: background var(--dur) var(--ease), color var(--dur), border-color var(--dur);
+  }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip .code { font-size: 12px; line-height: 20px; font-weight: 500; min-width: 30px; height: 22px; padding: 0 4px; display: grid; place-items: center; border-radius: var(--r-sm); background: var(--fill); color: var(--ink-3); transition: inherit; }
+  .chip:hover { border-color: var(--lime-hover); color: var(--ink); }
+  .chip:has(input:checked) { background: var(--lime-soft); color: var(--ink); border-color: var(--lime-active); }
+  .chip:has(input:checked) .code { background: var(--lime); color: var(--ink); }
+  .chip:has(input:focus-visible) { outline: 2px solid var(--lime-hover); outline-offset: 1px; }
+
+  /* ---------- 按钮：默认 32 / 大号 40 ---------- */
+  .btn {
+    appearance: none; border: 1px solid transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 32px; padding: 0 15px; border-radius: var(--r); font-size: 14px; line-height: 22px; font-weight: 400;
+    background: var(--black); color: #fff; box-shadow: 0 2px 0 rgba(0, 0, 0, .04);
+    transition: background var(--dur) var(--ease), border-color var(--dur), color var(--dur), opacity var(--dur);
+  }
+  .btn:hover { background: #3a3a3d; }
+  .btn:active { background: #111; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  /* 主按钮（每个按钮区仅一个）：大号 40，主色 */
+  .btn.block {
+    width: 100%; height: 40px; margin-top: 24px; padding: 0 15px; border-radius: var(--r-lg); font-size: 16px; line-height: 24px; font-weight: 500;
+    color: var(--ink); background: var(--lime); box-shadow: 0 2px 0 rgba(169, 192, 67, .18);
+  }
+  .btn.block:hover { background: var(--lime-hover); }
+  .btn.block:active { background: var(--lime-active); }
+  /* 次按钮 */
+  .btn.ghost { background: #fff; color: var(--ink); border-color: var(--border); box-shadow: 0 2px 0 rgba(0, 0, 0, .02); }
+  .btn.ghost:hover { background: #fff; color: var(--lime-ink); border-color: var(--lime-hover); }
+  .btn.sm { height: 24px; padding: 0 7px; font-size: 12px; line-height: 20px; gap: 4px; border-radius: var(--r-sm); box-shadow: none; }
+  .link { appearance: none; border: 0; background: none; padding: 0; cursor: pointer; color: var(--lime-ink); font-size: 14px; line-height: 22px; text-decoration: none; transition: color var(--dur); }
+  .link:hover { color: var(--lime-active); }
+  .spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .3); border-top-color: #fff; animation: spin .8s linear infinite; display: none; }
+  .btn.block .spinner, .btn.ghost .spinner { border-color: rgba(0, 0, 0, .15); border-top-color: var(--ink); }
+  .btn.loading .spinner { display: block; }
+
+  /* ---------- 警告提示（Alert） ---------- */
+  .status { display: none; gap: 8px; align-items: flex-start; margin-top: 16px; padding: 8px 12px; border-radius: var(--r-lg); font-size: 14px; line-height: 22px; background: var(--info-bg); border: 1px solid var(--border); color: var(--ink-2); white-space: pre-wrap; }
+  .status.show { display: flex; animation: rise .3s var(--ease-out); }
+  .status.err { background: var(--err-bg); border-color: var(--err-border); color: var(--ink); }
+  .status.err svg { color: var(--err); }
+  .status.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ink); }
+  .status.ok svg { color: var(--ok); }
+  .status svg { margin-top: 3px; }
+
+  /* ---------- 标签（Tag）：高 22，圆角 4 ---------- */
+  .pill { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 7px; font-size: 12px; line-height: 20px; font-weight: 400; border-radius: var(--r-sm); border: 1px solid transparent; }
+  .pill svg { width: 12px; height: 12px; }
+  .pill.o { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+  .pill.w { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+  .pill.e { background: var(--err-bg); color: var(--err); border-color: var(--err-border); }
+  .pill.n { background: var(--info-bg); color: var(--ink-2); border-color: var(--border); }
+
+  /* ---------- 站点结果页签（卡片式 Tabs） ---------- */
+  .site-tabs { display: none; gap: 8px; overflow-x: auto; margin-top: 24px; padding: 0 0 8px; scrollbar-width: thin; }
+  .site-tabs.show { display: flex; }
+  .site-tabs::-webkit-scrollbar { height: 6px; }
+  .site-tabs::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, .15); border-radius: 6px; }
+  .site-tab { flex: none; appearance: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 4px; border-radius: var(--r); border: 1px solid var(--border); background: #fff; font: inherit; font-size: 14px; line-height: 22px; color: var(--ink-2); transition: background var(--dur), color var(--dur), border-color var(--dur); }
+  .site-tab:hover { color: var(--ink); border-color: var(--lime-hover); }
+  .site-tab .t-code { font-size: 12px; line-height: 20px; font-weight: 500; padding: 0 6px; border-radius: var(--r-sm); background: var(--fill); color: var(--ink-3); }
+  .site-tab.active { background: var(--lime-soft); color: var(--ink); font-weight: 500; border-color: var(--lime-active); }
+  .site-tab.active .t-code { background: var(--lime); color: var(--ink); }
+
+  /* ---------- 结果列表（List） ---------- */
+  .results { margin-top: 16px; display: flex; flex-direction: column; gap: 24px; }
+  .empty { border: 1px dashed var(--border); border-radius: var(--r-lg); padding: 48px 24px; text-align: center; color: var(--ink-3); background: #fff; }
+  .empty svg { color: var(--ink-4); margin-bottom: 8px; }
+  .empty p { margin: 0; font-size: 14px; line-height: 22px; }
+  .result { animation: rise .3s var(--ease-out) both; }
+  .checks { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+  .list { display: flex; flex-direction: column; gap: 0; }
+  .item { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 16px; align-items: start; padding: 16px 0; border-radius: 0; transition: background var(--dur); }
+  .item + .item { border-top: 1px solid var(--split); }
+  .item:hover { background: none; }
+  .item-icon { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--lime-soft); color: var(--lime-ink); font-size: 12px; line-height: 20px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .item-label { font-size: 14px; line-height: 22px; font-weight: 500; color: var(--ink); margin-bottom: 4px; }
+  .item-body { white-space: pre-wrap; font-size: 14px; line-height: 22px; color: var(--ink-2); max-width: 76ch; }
+  .item-body.title { font-size: 16px; line-height: 24px; font-weight: 500; color: var(--ink); }
+  .item-side { display: flex; align-items: center; gap: 8px; }
+  .count { font-size: 12px; line-height: 20px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* 图标按钮（文本型） */
+  .copy { appearance: none; border: 0; cursor: pointer; width: 32px; height: 32px; border-radius: var(--r); display: grid; place-items: center; background: none; color: var(--ink-3); transition: background var(--dur), color var(--dur); }
+  .copy:hover { background: var(--fill); color: var(--ink); }
+  .copy:active { background: var(--fill-2); }
+  .sub-head { font-size: 12px; line-height: 20px; color: var(--ink-3); margin: 24px 0 0; }
+  .idea { display: flex; gap: 4px; margin-top: 8px; font-size: 12px; line-height: 20px; color: var(--ink-3); }
+
+  /* ---------- 上传（Upload Dragger） ---------- */
+  .drop {
+    position: relative; display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: var(--r-lg); cursor: pointer;
+    background: var(--info-bg); border: 1px dashed var(--border); transition: border-color .3s;
+  }
+  .drop:hover, .drop.over { border-color: var(--lime-active); }
+  .drop input { position: absolute; opacity: 0; pointer-events: none; }
+  .thumb { width: 64px; height: 64px; border-radius: var(--r-lg); display: grid; place-items: center; background: var(--lime-soft); color: var(--lime-ink); overflow: hidden; flex: none; border: 1px solid var(--lime-border); }
+  .thumb img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+  .drop b { display: block; font-weight: 500; font-size: 16px; line-height: 24px; }
+  .drop span.sub { font-size: 14px; line-height: 22px; color: var(--ink-3); }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 16px; }
+  .tile { margin: 0; border-radius: var(--r-lg); overflow: hidden; background: #fff; border: 1px solid var(--split); transition: box-shadow .3s var(--ease); animation: rise .3s var(--ease-out) both; }
+  .tile:hover { box-shadow: var(--shadow-1); }
+  .tile img { width: 100%; display: block; background: var(--info-bg); }
+  .tile figcaption { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .tile .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* ---------- 全局提示（Message）：顶部居中，阴影第 2 层 ---------- */
+  .toast {
+    position: fixed; left: 50%; top: 16px; transform: translate(-50%, -8px); opacity: 0; pointer-events: none; z-index: 20;
+    background: #fff; color: var(--ink); font-size: 14px; line-height: 22px; padding: 9px 12px; border-radius: var(--r-lg); display: flex; align-items: center; gap: 8px;
+    transition: opacity .2s var(--ease), transform .2s var(--ease); box-shadow: var(--shadow-2);
+  }
+  .toast svg { color: var(--lime-active); }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  @media (max-width: 1000px) {
+    .topbar { gap: 16px; }
+    .brand-name { display: none; }
+    .top-title { padding-left: 0; border-left: 0; }
+    #statusBtn .lbl { display: none; }
+    .grid, .grid.even { grid-template-columns: 1fr; }
+    .sticky { position: static; }
+  }
+  @media (max-width: 700px) {
+    main { padding: 0 16px; }
+    .topbar { height: auto; padding: 8px 16px; margin-bottom: 16px; grid-template-columns: 1fr auto; gap: 8px 16px; }
+    .topnav { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; }
+    .nav-btn { flex: 1; padding: 0 8px; }
+    .top-actions { margin-left: auto; }
+    .top-actions .outline .lbl { display: none; }
+    .fields.two { grid-template-columns: 1fr; }
+    .panel { padding: 0 16px 16px; }
+    .panel-head { margin: 0 -16px 16px; padding: 0 16px; }
+    .item { grid-template-columns: minmax(0, 1fr) auto; }
+    .item-icon { display: none; }
+    .glow-num { font-size: 30px; line-height: 38px; }
+  }
+
+  /* ================= 柔和 + 毛玻璃（覆盖上面的圆角与表面材质，间距/字号规范不变） ================= */
+  :root {
+    --r-sm: 8px; --r: 12px; --r-lg: 16px; --r-card: 24px;
+    --glass: rgba(255, 255, 255, .58);
+    --glass-strong: rgba(255, 255, 255, .72);
+    --glass-edge: rgba(255, 255, 255, .85);
+    --glass-blur: blur(24px) saturate(170%);
+    --glass-hi: inset 0 1px 0 rgba(255, 255, 255, .9);
+    --glass-shadow: 0 1px 2px rgba(60, 70, 30, .04), 0 12px 32px -16px rgba(60, 70, 30, .16);
+  }
+  /* 背景：浅灰底 + 抹茶绿 / 杏色柔光，给毛玻璃提供可透的颜色 */
+  body {
+    background:
+      radial-gradient(42vw 36vw at 8% 6%, rgba(201, 220, 115, .45), transparent 70%),
+      radial-gradient(36vw 32vw at 92% 18%, rgba(235, 203, 148, .38), transparent 70%),
+      radial-gradient(46vw 40vw at 70% 96%, rgba(201, 220, 115, .32), transparent 70%),
+      radial-gradient(30vw 28vw at 18% 88%, rgba(235, 203, 148, .26), transparent 70%),
+      #f3f3ef;
+    background-attachment: fixed;
+  }
+  /* 顶栏：悬浮的玻璃条 */
+  .topbar {
+    top: 12px; margin: 12px auto 24px; max-width: 1232px; width: calc(100% - 48px); height: 64px; padding: 0 12px 0 24px;
+    border-radius: 999px; border: 1px solid var(--glass-edge);
+    background: rgba(255, 255, 255, .55); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-hi), var(--glass-shadow);
+  }
+  .topnav { border-radius: 999px; background: rgba(0, 0, 0, .045); padding: 3px; }
+  .nav-lens { top: 3px; bottom: 3px; border-radius: 999px; box-shadow: 0 2px 8px -2px rgba(0, 0, 0, .12), inset 0 1px 0 #fff; }
+  .nav-btn { border-radius: 999px; padding: 0 18px; }
+  .btn.top { border-radius: 999px; height: 36px; padding: 0 18px; }
+  .btn.outline { background: rgba(255, 255, 255, .6); border-color: rgba(0, 0, 0, .08); }
+  .brand-mark { border-radius: 12px; }
+
+  /* 卡片：玻璃面板 */
+  .panel, .tile, .empty {
+    background: var(--glass); border: 1px solid var(--glass-edge); border-radius: var(--r-card);
+    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-hi), var(--glass-shadow);
+  }
+  .panel-head { border-bottom-color: rgba(0, 0, 0, .05); }
+  .empty { border-style: dashed; border-color: rgba(0, 0, 0, .12); box-shadow: none; }
+  .tile:hover { box-shadow: var(--glass-hi), 0 16px 36px -16px rgba(60, 70, 30, .28); }
+  .tile img { border-radius: calc(var(--r-card) - 1px) calc(var(--r-card) - 1px) 0 0; }
+
+  /* 输入框：半透明玻璃 */
+  .field input, .field textarea, .field select {
+    background: rgba(255, 255, 255, .65); border-color: rgba(0, 0, 0, .1); border-radius: var(--r);
+  }
+  .field textarea { border-radius: var(--r-lg); }
+  .field input:focus, .field textarea:focus, .field select:focus { background: rgba(255, 255, 255, .9); box-shadow: 0 0 0 3px var(--lime-focus); }
+
+  /* 统计卡（地图） */
+  .glow {
+    border-radius: 20px; border-color: rgba(255, 255, 255, .85);
+    background: linear-gradient(160deg, rgba(247, 250, 235, .85) 0%, rgba(232, 241, 196, .8) 100%);
+    box-shadow: var(--glass-hi), inset 0 0 0 1px rgba(183, 205, 85, .25);
+  }
+
+  /* 站点标签 / 结果页签：胶囊 */
+  .chip, .site-tab { border-radius: 999px; background: rgba(255, 255, 255, .55); border-color: rgba(0, 0, 0, .08); padding-left: 4px; }
+  .chip .code, .site-tab .t-code { border-radius: 999px; }
+  .chip:has(input:checked), .site-tab.active { background: rgba(242, 247, 220, .9); border-color: var(--lime-hover); }
+
+  /* 按钮 */
+  .btn { border-radius: 999px; }
+  .btn.block { border-radius: 999px; height: 44px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 8px 20px -10px rgba(140, 165, 40, .7); }
+  .btn.ghost { background: rgba(255, 255, 255, .6); border-color: rgba(0, 0, 0, .08); }
+  .btn.sm { border-radius: 999px; padding: 0 10px; }
+  .ai-link { border-radius: 999px; padding: 0 10px; margin-right: -10px; }
+  .copy { border-radius: 999px; }
+  .seg { border-radius: 999px; background: rgba(0, 0, 0, .045); }
+  .seg label { border-radius: 999px; }
+  .pill { border-radius: 999px; padding: 0 9px; }
+  .status { border-radius: var(--r-lg); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+
+  /* 浮层：更通透的玻璃 */
+  .dd, .toast {
+    background: rgba(255, 255, 255, .78); border: 1px solid var(--glass-edge);
+    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  }
+  .dd { border-radius: var(--r-lg); }
+  .dd-item { border-radius: var(--r-sm); }
+  .dd-search input { border-radius: var(--r); }
+  .toast { border-radius: 999px; padding: 9px 16px; }
+
+  .drop { border-radius: var(--r-lg); background: rgba(255, 255, 255, .45); border-color: rgba(0, 0, 0, .12); }
+  .thumb { border-radius: 14px; }
+  .item-icon { box-shadow: inset 0 0 0 1px rgba(183, 205, 85, .35); }
+
+  @media (max-width: 700px) {
+    .topbar { top: 8px; width: calc(100% - 24px); margin: 8px auto 16px; height: auto; padding: 8px 12px; border-radius: 24px; }
+    .panel { border-radius: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m8 12.3 2.7 2.7L16 9.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4.5 3.5 19h17L12 4.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 10v4m0 2.6v.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m9 9 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5.5m0-9v.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="10" r="1.6" fill="currentColor"/><path d="m4 17 5-4.5 3.5 3 3-2.5L20 17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3.5h7l4.5 4.5v11A1.5 1.5 0 0 1 17 20.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 3.5V8h4.5M8.5 12.5h7m-7 3.5h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.5v2.2m0 12.6v2.2M3.5 12h2.2m12.6 0h2.2M6 6l1.6 1.6m8.8 8.8L18 18M6 18l1.6-1.6m8.8-8.8L18 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 17.5h6M10 20.5h4M12 3.5a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.3 1.1 2.2h5c0-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M11 4.2 4.6 7.6v7.6L11 18.6l6.4-3.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><path d="M4.6 7.6 11 11l3-1.6M11 11v7.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><path d="M18 2.8c.25 1.65.95 2.35 2.6 2.6-1.65.25-2.35.95-2.6 2.6-.25-1.65-.95-2.35-2.6-2.6 1.65-.25 2.35-.95 2.6-2.6Z" fill="currentColor"/><circle cx="19.4" cy="11" r="1" fill="currentColor" opacity=".75"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <header class="topbar">
+    <div class="top-left">
+      <div class="brand"><span class="brand-name">亚马逊 AI 工具箱</span></div>
+      <h1 class="top-title" id="topTitle">AI 多语言详情页</h1>
+    </div>
+    <nav class="topnav" aria-label="功能">
+      <span class="nav-lens" id="navLens" aria-hidden="true"></span>
+      <button class="nav-btn active" data-tab="listing">文案详情页</button>
+      <button class="nav-btn" data-tab="image">主图与场景图</button>
+      <button class="nav-btn" data-tab="settings">设置</button>
+    </nav>
+    <div class="top-actions">
+      <button class="btn top outline" id="statusBtn" data-goto="settings"><span class="dot" id="textDot"></span><span class="lbl" id="textModelName">文案模型未设置</span></button>
+      <button class="btn top" id="keyBtn" data-goto="settings">设置 API Key</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ========== Listing ========== -->
+    <section id="tab-listing" class="tab active">
+      <p class="page-desc">用中文写产品信息，生成各站点当地语言的文案，并自动做合规检查</p>
+
+      <div class="grid">
+        <div class="panel">
+          <div class="panel-head"><h2>产品信息</h2></div>
+          <div class="fields">
+            <div class="fields two">
+              <label class="field"><span class="field-label">产品名称</span><input type="text" id="pName" placeholder="304 不锈钢保温杯 500ml"></label>
+              <div class="brand-wrap">
+                <label class="field"><span class="field-label row">品牌名（可选）<button type="button" class="ai-link" id="aiBrand">✦ AI 推荐</button></span><input type="text" id="pBrand" placeholder="Yoshi"></label>
+                <div class="dd" id="brandDD" style="display:none">
+                  <div class="dd-search"><input type="text" id="brandSearch" placeholder="🔍 搜索品牌名或说明…" autocomplete="off"></div>
+                  <div class="dd-list" id="brandList"></div>
+                </div>
+              </div>
+            </div>
+            <label class="field"><span class="field-label row">核心卖点与参数，一行一条<button type="button" class="ai-link" id="aiFeatures">✦ AI 生成</button></span><textarea id="pFeatures" placeholder="双层真空，保冷 24 小时、保热 12 小时&#10;食品级 304 不锈钢，不含 BPA&#10;500ml，高 22cm，重 280g&#10;防漏杯盖，可单手开启&#10;适合通勤、健身、露营"></textarea></label>
+            <label class="field"><span class="field-label row">目标人群与补充说明（可选）<button type="button" class="ai-link" id="aiExtra">✦ AI 生成</button></span><input type="text" id="pExtra" placeholder="上班族、学生；主打送礼"></label>
+          </div>
+          <p class="note">材质、尺寸、数量、使用场景、认证写得越具体越准确。AI 不会编造你没写的参数。</p>
+        </div>
+
+        <div class="panel sticky">
+          <div class="panel-head"><h2>目标站点</h2><button class="link" id="toggleMarkets" type="button">全选欧洲站</button></div>
+          <div class="glow">
+            <div class="glow-top">
+              <div>
+                <div class="glow-label">已选站点</div>
+                <div class="glow-num"><span id="siteCount">1</span><small>个</small></div>
+              </div>
+              <div class="glow-sub" id="siteCodes">US</div>
+            </div>
+            <svg class="site-map" id="siteMap" viewBox="0 0 120 46" aria-hidden="true"></svg>
+          </div>
+          <div class="markets" id="markets"></div>
+          <button class="btn block" id="genListing"><span class="spinner"></span><span class="label">生成 Listing</span></button>
+          <div class="status" id="listingStatus"></div>
+        </div>
+      </div>
+
+      <div class="site-tabs" id="siteTabs"></div>
+      <div class="results" id="listingResults">
+        <div class="empty" id="listingEmpty">
+          <svg width="36" height="36"><use href="#i-doc"/></svg>
+          <p>生成的文案会按站点显示在这里</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== Image ========== -->
+    <section id="tab-image" class="tab">
+      <p class="page-desc">上传一张产品照片，生成合规白底主图，或放进真实场景做副图和 A+ 配图</p>
+
+      <div class="grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>产品照片</h2>
+            <div class="seg" role="radiogroup" aria-label="生成类型">
+              <label><input type="radio" name="imgMode" value="main" checked>白底主图</label>
+              <label><input type="radio" name="imgMode" value="scene">场景副图</label>
+            </div>
+          </div>
+          <label class="drop" id="drop">
+            <input type="file" id="imgFile" accept="image/png,image/jpeg,image/webp">
+            <span class="thumb" id="thumb"><svg width="28" height="28"><use href="#i-photo"/></svg></span>
+            <span><b id="dropTitle">选择产品照片</b><span class="sub" id="dropSub">点击选择，或把图片拖到这里。PNG、JPG、WebP 均可</span></span>
+          </label>
+
+          <div id="sceneOpts" style="display:none; margin-top:12px">
+            <div class="fields">
+              <div class="fields two">
+                <label class="field select"><span class="field-label row">场景<button type="button" class="ai-link" id="aiScene">✦ AI 推荐场景</button></span>
+                  <select id="scene">
+                    <option value="a modern bright kitchen countertop">厨房台面</option>
+                    <option value="a cozy Scandinavian living room">北欧风客厅</option>
+                    <option value="a minimalist home office desk">居家办公桌</option>
+                    <option value="an outdoor camping site in natural daylight">户外露营</option>
+                    <option value="a clean modern bathroom">浴室</option>
+                    <option value="a warm bedroom nightstand">卧室床头</option>
+                    <option value="a gym or fitness setting">健身房</option>
+                    <option value="custom">自定义</option>
+                  </select><svg width="16" height="16"><use href="#i-chev"/></svg>
+                </label>
+                <label class="field select"><span class="field-label">尺寸</span>
+                  <select id="sceneSize">
+                    <option value="1024x1024">1:1 方图</option>
+                    <option value="1536x1024">3:2 横图（A+ 横幅）</option>
+                    <option value="1024x1536">2:3 竖图</option>
+                  </select><svg width="16" height="16"><use href="#i-chev"/></svg>
+                </label>
+              </div>
+              <label class="field"><span class="field-label">额外要求（可选）</span><input type="text" id="sceneExtra" placeholder="圣诞节装饰，暖色灯光；一位年轻女性在使用"></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel sticky">
+          <div class="panel-head"><h2>输出</h2></div>
+          <div class="glow">
+            <div class="glow-label" id="ruleLabel">主图规范 · 产品占画面</div>
+            <div class="glow-num" id="ruleNum">85<small>%</small></div>
+            <div class="glow-sub" id="ruleSub">纯白背景 RGB 255，不能有文字、道具和水印</div>
+          </div>
+          <div class="opt"><span>生成张数</span>
+            <div class="seg full">
+              <label><input type="radio" name="imgN" value="1">1</label>
+              <label><input type="radio" name="imgN" value="2" checked>2</label>
+              <label><input type="radio" name="imgN" value="3">3</label>
+              <label><input type="radio" name="imgN" value="4">4</label>
+            </div>
+          </div>
+          <div class="opt"><span>质量（越高越慢、费用越高）</span>
+            <div class="seg full">
+              <label><input type="radio" name="imgQuality" value="low">低 · 试效果</label>
+              <label><input type="radio" name="imgQuality" value="medium" checked>中</label>
+              <label><input type="radio" name="imgQuality" value="high">高</label>
+            </div>
+          </div>
+          <button class="btn block" id="genImage"><span class="spinner"></span><span class="label">生成图片</span></button>
+          <div class="status" id="imageStatus"></div>
+        </div>
+      </div>
+
+      <div class="results">
+        <div class="panel" id="galleryPanel" style="display:none">
+          <div class="panel-head"><h2>生成结果</h2><span class="pill n">请核对产品文字、Logo 和结构</span></div>
+          <div class="gallery" id="gallery"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== Settings ========== -->
+    <section id="tab-settings" class="tab">
+      <p class="page-desc">填写你自己的 AI 服务商密钥，文案和图片可以用不同的服务商</p>
+
+      <div class="grid even">
+        <div class="panel">
+          <div class="panel-head"><h2>文案模型</h2><span class="pill n">Listing 用</span></div>
+          <div class="fields">
+            <label class="field select"><span class="field-label">服务商预设</span>
+              <select id="textPreset">
+                <option value="">选择后自动填写地址和模型</option>
+                <option value="https://api.deepseek.com/v1|deepseek-chat">DeepSeek</option>
+                <option value="https://dashscope.aliyuncs.com/compatible-mode/v1|qwen-plus">阿里通义千问</option>
+                <option value="https://ark.cn-beijing.volces.com/api/v3|">字节豆包</option>
+                <option value="https://api.openai.com/v1|gpt-4.1-mini">OpenAI</option>
+                <option value="https://generativelanguage.googleapis.com/v1beta/openai|gemini-2.5-flash">Google Gemini</option>
+              </select><svg width="16" height="16"><use href="#i-chev"/></svg>
+            </label>
+            <label class="field"><span class="field-label">接口地址</span><input type="text" id="textBase" spellcheck="false"></label>
+            <label class="field"><span class="field-label">模型名</span><input type="text" id="textModel" spellcheck="false" placeholder="deepseek-chat"></label>
+            <label class="field"><span class="field-label">API Key</span><input type="password" id="textKey" placeholder="sk-…" autocomplete="off"></label>
+          </div>
+          <p class="note">字节豆包的模型名要填你在火山方舟创建的接入点 ID。</p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>图片模型</h2><span class="pill n">主图 / 场景图用</span></div>
+          <div class="fields">
+            <label class="field select"><span class="field-label">服务商预设</span>
+              <select id="imgPreset">
+                <option value="">选择后自动填写地址和模型</option>
+                <option value="https://ark.cn-beijing.volces.com/api/v3|doubao-seedream-5-0-flash-260915">火山豆包 Seedream（国内推荐）</option>
+                <option value="https://ark.cn-beijing.volces.com/api/v3|doubao-seededit-3-0-i2i">火山豆包 SeedEdit（旧版改图）</option>
+                <option value="https://dashscope.aliyuncs.com|qwen-image-edit">阿里通义万相 Qwen-Image-Edit</option>
+                <option value="https://api.openai.com/v1|gpt-image-1">OpenAI gpt-image-1（需海外网络）</option>
+              </select><svg width="16" height="16"><use href="#i-chev"/></svg>
+            </label>
+            <label class="field"><span class="field-label">接口地址</span><input type="text" id="imgBase" spellcheck="false" placeholder="https://ark.cn-beijing.volces.com/api/v3"></label>
+            <label class="field"><span class="field-label">模型名</span><input type="text" id="imgModel" spellcheck="false" placeholder="doubao-seededit-3-0-i2i"></label>
+            <label class="field"><span class="field-label">API Key</span><input type="password" id="imgKey" placeholder="留空则使用文案模型的 Key" autocomplete="off"></label>
+          </div>
+          <p class="note">国内推荐火山豆包 Seededit 或阿里通义万相，都能直接改图（白底主图 / 场景图）。火山方舟需先开通模型；阿里在百炼平台开通。各自用各家的 API Key（图片 Key 可与文案 Key 不同）。</p>
+          <button class="btn block" id="saveSettings"><span class="label">保存设置</span></button>
+          <p class="note" style="display:flex; gap:8px"><svg width="15" height="15" style="margin-top:2px"><use href="#i-lock"/></svg><span>Key 只保存在这台电脑的浏览器里，请求直接发给你选的服务商，不经过任何第三方。</span></p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// ---------- 基础 ----------
+const $ = id => document.getElementById(id);
+const store = {
+  get(k) { try { return localStorage.getItem(k) || ''; } catch { return ''; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} }
+};
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const icon = (name, size = 16) => `<svg width="${size}" height="${size}"><use href="#i-${name}"/></svg>`;
+const radio = name => document.querySelector(`input[name=${name}]:checked`).value;
+
+// 把玻璃透镜移到当前选中的导航项下面，移动时短暂压扁一下，模拟液体被拉伸
+function moveLens(animate) {
+  const btn = document.querySelector('.nav-btn.active'), lens = $('navLens');
+  if (!btn) return;
+  lens.style.left = btn.offsetLeft + 'px';
+  lens.style.width = btn.offsetWidth + 'px';
+  if (animate) { lens.classList.add('moving'); setTimeout(() => lens.classList.remove('moving'), 260); }
+}
+const TITLES = { listing: 'AI 多语言详情页', image: '主图与场景图', settings: '设置' };
+function goTab(tab) {
+  $('topTitle').textContent = TITLES[tab];
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x.dataset.tab === tab));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-' + tab));
+  moveLens(true);
+  window.scrollTo({ top: 0 });
+}
+moveLens(false);
+addEventListener('resize', () => moveLens(false));
+document.fonts?.ready.then(() => moveLens(false));
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => goTab(b.dataset.tab));
+document.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => goTab(b.dataset.goto));
+
+let toastTimer;
+function toast(msg) {
+  $('toast').innerHTML = icon('check') + esc(msg);
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 1600);
+}
+
+function setBusy(btn, busy, text) {
+  btn.disabled = busy;
+  btn.classList.toggle('loading', busy);
+  btn.querySelector('.label').textContent = text;
+}
+
+// ---------- 设置 ----------
+const SETTINGS = ['textBase', 'textModel', 'textKey', 'imgBase', 'imgModel', 'imgKey'];
+SETTINGS.forEach(k => $(k).value = store.get(k));
+if (!$('textBase').value) $('textBase').value = 'https://api.deepseek.com/v1';
+if (!$('textModel').value) $('textModel').value = 'deepseek-chat';
+if (!$('imgBase').value) $('imgBase').value = 'https://ark.cn-beijing.volces.com/api/v3';
+if (!$('imgModel').value || $('imgModel').value === 'doubao-seededit-3-0-i2i' || $('imgModel').value === 'doubao-seedream-5.0-flash') $('imgModel').value = 'doubao-seedream-5-0-flash-260915';
+$('textPreset').onchange = e => {
+  if (!e.target.value) return;
+  const [base, model] = e.target.value.split('|');
+  $('textBase').value = base; $('textModel').value = model;
+};
+$('imgPreset').onchange = e => {
+  if (!e.target.value) return;
+  const [base, model] = e.target.value.split('|');
+  $('imgBase').value = base; $('imgModel').value = model;
+};
+$('saveSettings').onclick = () => {
+  SETTINGS.forEach(k => store.set(k, $(k).value.trim()));
+  updateModelPills();
+  toast('已保存');
+};
+const cfg = k => $(k).value.trim();
+const trimBase = u => u.replace(/\/+$/, '');
+
+function updateModelPills() {
+  const textOn = !!(store.get('textKey') && store.get('textModel'));
+  const imgOn = !!(store.get('imgKey') || store.get('textKey'));
+  $('textDot').classList.toggle('on', textOn);
+  $('textModelName').textContent = textOn ? '文案 · ' + store.get('textModel') : '文案模型未设置';
+  $('statusBtn').title = '图片模型：' + (imgOn ? (store.get('imgModel') || 'gpt-image-1') : '未设置');
+  $('keyBtn').textContent = textOn ? '已就绪' : '设置 API Key';
+}
+updateModelPills();
+
+function netError(e) {
+  if (e instanceof TypeError) return '网络请求失败。可能是当前网络访问不了该服务商（例如 OpenAI 需要海外网络），也可能是该服务商不允许浏览器直接调用。可以换一家服务商试试。';
+  const m = e.message || '';
+  if (m.includes('Insufficient Balance')) return 'DeepSeek 账户余额不足。请到 platform.deepseek.com 的「充值」页面充值后重试（充 10 元可用很久）。';
+  if (m.includes('401') || m.toLowerCase().includes('invalid key') || m.toLowerCase().includes('authentication')) return 'API Key 无效或已失效。请到「设置」检查 Key 是否填对。';
+  return m;
+}
+
+// ---------- 站点 ----------
+const MARKETS = [
+  ['US', '美国', 'English (US)'], ['UK', '英国', 'English (UK)'], ['CA', '加拿大', 'English (Canada)'],
+  ['DE', '德国', 'German'], ['FR', '法国', 'French'], ['IT', '意大利', 'Italian'], ['ES', '西班牙', 'Spanish (Spain)'],
+  ['MX', '墨西哥', 'Spanish (Mexico)'], ['JP', '日本', 'Japanese'], ['NL', '荷兰', 'Dutch'], ['PL', '波兰', 'Polish'],
+  ['SE', '瑞典', 'Swedish'], ['BR', '巴西', 'Portuguese (Brazil)'], ['AE', '阿联酋', 'Arabic'], ['AU', '澳洲', 'English (Australia)']
+];
+const EU = ['UK', 'DE', 'FR', 'IT', 'ES'];
+$('markets').innerHTML = MARKETS.map(([c, n]) =>
+  `<label class="chip"><input type="checkbox" value="${c}" ${c === 'US' ? 'checked' : ''}><span class="code">${c}</span>${n}</label>`).join('');
+const pickedCodes = () => [...document.querySelectorAll('#markets input:checked')].map(i => i.value);
+// ---------- 站点地图：点阵世界地图，选中站点所在的国家会亮起来 ----------
+// 点阵数据由 Natural Earth 110m 国界栅格化而来（120×46 格，经度 -180~180，纬度 82~-56），按行做了游程压缩：
+// "." 海洋，"#" 陆地，a~o 依次对应 MAP_CODES 里的站点国家
+const MAP_COLS = 120, MAP_ROWS = 46;
+const MAP_CODES = ['US', 'UK', 'CA', 'DE', 'FR', 'IT', 'ES', 'MX', 'JP', 'NL', 'PL', 'SE', 'BR', 'AE', 'AU'];
+const MAP_RLE = '28.9c.17#36.2#27.|19.2c2#3.2c#5c2.17#12.#27.2#25.|18.5c#c.c.6c7.12#25.2#9.9#22.|6.4a8.11c.7c5.10#25.#5.#.18#3.4#10.|.4#8a20c#4c27#3l2#3.3#44.|3.#9a20c#5c25#4l2#2.2#46.|5.8a17c4.4c5.3#16.2#2l.52#.|5.5a2.2a15c5.5c23.2#2l2.43#2.#6.|16.15c3.6c18.b5.2l.39#6.2#6.|17.24c16.#2b.j3d3k39#5.#7.|17.25c16.#b2e3d3k40#12.|18.13a8c.3c16.4ed42#14.|18.14a3c3ac18.2g3e2f.4#4.3#.28#2.i12.|18.19a20.4g3.2f.9#2.25#3.i13.|19.16a22.3g4.#2.#.8#.22#2.#3.i13.|19.16a23.6#8.28#2.#.3i13.|21.13a23.8#2.#4.28#3.i16.|21.5h4a.2a23.20#.24#19.|22.5ha4.a22.16#.5#.22#20.|24.4h27.17#.4#2n4.16#21.|25.3h.2h23.18#.6#5.5#2.5#24.|26.4h#23.19#.4#6.4#3.4#5.#19.|29.3#22.22#9.2#6.3#4.#19.|31.#3.2#18.19#2.#8.2#7.2#24.|34.6#16.21#9.#14.#18.|34.8#e14.3#.15#44.|34.4#5m20.12#18.#3.2#21.|33.3#9m18.11#19.2#.3#21.|33.3#11m17.9#21.#3.#.#4.3#12.|33.2#14m15.9#33.3#11.|34.#13m16.9#47.|34.4#10m16.10#29.3o.o12.|35.5#7m17.9#2.2#24.5o.2o11.|36.4#7m17.8#3.#24.9o11.|36.5#5m18.8#2.2#22.12o10.|36.5#4m20.6#4.#22.13o9.|36.5#3m21.6#27.13o9.|36.5#2m23.4#28.13o9.|36.6#24.3#29.4o3.6o9.|36.5#65.4o10.|35.4#79.#.|36.2#70.o8.#2.|35.3#78.#3.|35.3#82.|35.2#83.|36.#83.';
+// 每个站点的定位点（经度, 纬度），小国家点阵里格子少，靠它保证看得见
+const MAP_PINS = {
+  US: [-98, 39], UK: [-2, 53], CA: [-106, 56], DE: [10, 51], FR: [2.5, 46.5], IT: [12.5, 42.5], ES: [-3.7, 40.2], MX: [-102, 23.5],
+  JP: [138.5, 36.5], NL: [5.3, 52.2], PL: [19.4, 52], SE: [16, 62], BR: [-51, -10], AE: [54.4, 24], AU: [134, -25]
+};
+function buildSiteMap() {
+  const svg = $('siteMap');
+  if (!svg) return;
+  const land = [], ctry = {};
+  MAP_RLE.split('|').forEach((row, r) => {
+    let c = 0;
+    for (const [, n, ch] of row.matchAll(/(\d*)(\D)/g)) {
+      for (let k = 0, len = +n || 1; k < len; k++, c++) {
+        if (ch === '.') continue;
+        const dot = `<circle cx="${c + .5}" cy="${r + .5}" r=".32"/>`;
+        if (ch === '#') land.push(dot);
+        else (ctry[MAP_CODES['abcdefghijklmno'.indexOf(ch)]] ||= []).push(dot);
+      }
+    }
+  });
+  const proj = ([lon, lat]) => [((lon + 180) / 3).toFixed(2), ((82 - lat) / 3).toFixed(2)];
+  svg.innerHTML =
+    `<g class="land">${land.join('')}</g>` +
+    MAP_CODES.map(code => `<g class="ctry" data-c="${code}">${(ctry[code] || []).join('')}</g>`).join('') +
+    MAP_CODES.map(code => {
+      const [x, y] = proj(MAP_PINS[code]);
+      return `<g class="pin" data-c="${code}" transform="translate(${x} ${y})"><circle class="pin-halo" r="2.4"/><circle class="pin-dot" r=".95"/></g>`;
+    }).join('');
+}
+function drawSiteMap(codes) {
+  document.querySelectorAll('#siteMap [data-c]').forEach(g => g.classList.toggle('on', codes.includes(g.dataset.c)));
+}
+buildSiteMap();
+drawSiteMap(pickedCodes());
+
+function updateSites() {
+  const codes = pickedCodes();
+  $('siteCount').textContent = codes.length;
+  drawSiteMap(codes);
+  $('siteCodes').textContent = codes.length ? codes.join(' · ') : '请至少选择一个站点';
+  const eu = [...document.querySelectorAll('#markets input')].filter(i => EU.includes(i.value));
+  $('toggleMarkets').textContent = eu.every(i => i.checked) ? '取消欧洲站' : '全选欧洲站';
+}
+$('markets').addEventListener('change', updateSites);
+$('toggleMarkets').onclick = () => {
+  const boxes = [...document.querySelectorAll('#markets input')].filter(i => EU.includes(i.value));
+  const on = !boxes.every(i => i.checked);
+  boxes.forEach(i => i.checked = on);
+  updateSites();
+};
+
+// ---------- 合规检查（本地规则，不依赖 AI） ----------
+const BANNED = [
+  'best seller', 'best-seller', 'bestseller', 'best selling', 'best-selling', '#1', 'number one', 'no.1', 'top rated', 'top-rated',
+  'top seller', "amazon's choice", 'amazon choice', 'guarantee', 'guaranteed', 'warranty', 'money back', 'free shipping', 'free gift',
+  'bonus', 'sale', 'discount', 'cheap', 'lowest price', 'limited time', 'hot item', 'hottest', '100%', 'perfect',
+  'eco-friendly', 'eco friendly', 'environmentally friendly', 'biodegradable', 'compostable', 'non-toxic', 'nontoxic',
+  'antibacterial', 'anti-bacterial', 'antimicrobial', 'antiviral', 'anti-virus', 'kills germs', 'fda approved', 'fda certified',
+  'cure', 'cures', 'treat', 'treats', 'prevent disease', 'heal', 'covid', 'coronavirus', 'detox', 'weight loss',
+  'pesticide', 'bpa-free guaranteed'
+];
+const TITLE_BAD_CHARS = /[!$?_{}^¬¦]/g;
+
+function checkListing(l) {
+  const issues = [];
+  const add = (lv, msg) => issues.push([lv, msg]);
+  const title = l.title || '';
+  if (title.length > 200) add('e', `标题 ${title.length} 字符，超过亚马逊 200 字符上限`);
+  else if (title.length > 125) add('w', `标题 ${title.length} 字符，移动端会被截断，建议精简到 125 以内`);
+  const bad = title.match(TITLE_BAD_CHARS);
+  if (bad) add('e', `标题含禁止字符：${[...new Set(bad)].join(' ')}`);
+  const words = title.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+  const counts = {};
+  words.filter(w => w.length > 2 && !['and', 'for', 'the', 'with', 'und', 'für', 'les', 'des', 'con', 'per', 'para'].includes(w))
+    .forEach(w => counts[w] = (counts[w] || 0) + 1);
+  const rep = Object.entries(counts).filter(([, n]) => n > 2).map(([w]) => w);
+  if (rep.length) add('e', `标题中同一词出现超过 2 次：${rep.join(', ')}`);
+
+  (l.bullets || []).forEach((b, i) => { if (b.length > 500) add('w', `卖点 ${i + 1} 有 ${b.length} 字符，建议不超过 500`); });
+  if ((l.bullets || []).length !== 5) add('w', `卖点数量为 ${(l.bullets || []).length}，建议 5 条`);
+
+  const st = l.search_terms || '';
+  const bytes = new TextEncoder().encode(st).length;
+  if (bytes > 249) add('e', `后台搜索词 ${bytes} 字节，超过 249 字节会导致全部失效`);
+
+  const all = [title, ...(l.bullets || []), l.description || '', st].join('\n').toLowerCase();
+  const hits = BANNED.filter(w => {
+    const re = new RegExp('(^|[^\\p{L}])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^\\p{L}])', 'u');
+    return re.test(all);
+  });
+  if (hits.length) add('e', `含高风险词：${hits.join(', ')}（夸大、促销、医疗或环保宣称，可能导致下架）`);
+  if (!issues.length) add('o', '合规检查通过');
+  return issues;
+}
+
+// ---------- 调用 AI ----------
+async function chat(messages, jsonMode = false) {
+  const base = cfg('textBase'), key = cfg('textKey'), model = cfg('textModel');
+  if (!key || !model) throw new Error('还没有填写文案模型。请到「设置」里填写 API Key 和模型名，然后点保存。');
+  const body = { model, messages, temperature: 0.7 };
+  if (jsonMode) body.response_format = { type: 'json_object' };
+  const r = await fetch(trimBase(base) + '/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+    body: JSON.stringify(body)
+  });
+  const text = await r.text();
+  if (!r.ok) throw new Error(`服务商返回错误 ${r.status}：${text.slice(0, 400)}`);
+  return JSON.parse(text).choices[0].message.content;
+}
+
+function parseJSON(s) {
+  s = s.replace(/```(?:json)?/g, '').trim();
+  const a = s.indexOf('{'), b = s.lastIndexOf('}');
+  if (a > 0 || b < s.length - 1) s = a >= 0 && b > a ? s.slice(a, b + 1) : s;
+  try { return JSON.parse(s); } catch {}
+  // 修补常见的轻微格式问题：尾逗号、中文引号、字符串里的裸换行
+  let fixed = s
+    .replace(/，/g, ',').replace(/：/g, ':')
+    .replace(/,\s*([}\]])/g, '$1')
+    .replace(/[\u201c\u201d]/g, '\\"')
+    .replace(/\r/g, '');
+  try { return JSON.parse(fixed); } catch {}
+  // 最后兜底：去掉所有换行再试一次
+  try { return JSON.parse(fixed.replace(/\n/g, ' ')); } catch {}
+  throw new Error('AI 返回的内容不是有效 JSON（已尝试自动修复）。点「重新生成」再试一次通常就好。');
+}
+
+// ---------- 字段 AI 助手（品牌名推荐 / 卖点生成 / 人群生成） ----------
+async function aiField(btn, prompt) {
+  btn.disabled = true;
+  const old = btn.textContent;
+  btn.textContent = '生成中…';
+  try {
+    const out = await chat([{ role: 'user', content: prompt }]);
+    return out.trim();
+  } catch (e) {
+    const msg = netError(e);
+    showStatus('listingStatus', msg, 'err');
+    toast(msg.length > 60 ? '调用失败，详见右侧红色提示' : msg);
+    return null;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = old;
+  }
+}
+
+let brandItems = [];
+function renderBrandList(kw = '') {
+  const k = kw.trim().toLowerCase();
+  const items = brandItems.filter(it => !k || it.name.toLowerCase().includes(k) || it.desc.toLowerCase().includes(k));
+  $('brandList').innerHTML = items.length
+    ? items.map(it => `<button type="button" class="dd-item" data-v="${esc(it.name)}"><b>${esc(it.name)}</b>${it.desc ? `<small>${esc(it.desc)}</small>` : ''}</button>`).join('')
+    : `<div class="dd-empty">没有匹配的品牌名</div>`;
+}
+function openBrandDD() {
+  $('brandDD').style.display = 'block';
+  $('brandSearch').value = '';
+  renderBrandList();
+  setTimeout(() => $('brandSearch').focus(), 50);
+}
+function closeBrandDD() { $('brandDD').style.display = 'none'; }
+
+$('aiBrand').onclick = async e => {
+  e.preventDefault();
+  if ($('brandDD').style.display === 'block' && brandItems.length) return closeBrandDD();
+  if (brandItems.length) return openBrandDD();
+  const name = $('pName').value.trim();
+  if (!name) return showStatus('listingStatus', '请先填写「产品名称」，我再帮你推荐品牌名。', 'err');
+  e.target.disabled = true;
+  const old = e.target.textContent;
+  e.target.textContent = '生成中…';
+  try {
+    const out = await chat([{ role: 'user', content:
+      `你是品牌命名顾问。产品：「${name}」。\n` +
+      `请输出：\n1) 这个品类里 3 个国内外知名品牌名（仅作风格参考，标注品牌所在国）；\n` +
+      `2) 6 个适合该产品的原创品牌名（英文为主），风格借鉴上述知名品牌的调性，但绝不能抄袭、仿冒或与其近似到容易混淆。\n` +
+      `格式：每行一条「名称｜一句话说明」，共 9 行，不要输出其他任何内容。` }]);
+    brandItems = out.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+      const parts = l.split(/[｜|]/);
+      return { name: parts[0].replace(/^\d+[.、)\s]*/, '').trim(), desc: parts.slice(1).join('｜').trim() };
+    }).filter(it => it.name);
+    openBrandDD();
+    toast('点击任意名字即可填入，可搜索筛选');
+  } catch (err) {
+    const msg = netError(err);
+    showStatus('listingStatus', msg, 'err');
+    toast(msg.length > 60 ? '调用失败，详见右侧红色提示' : msg);
+  } finally {
+    e.target.disabled = false;
+    e.target.textContent = old;
+  }
+};
+$('brandSearch').oninput = e => renderBrandList(e.target.value);
+$('brandList').onclick = e => {
+  const b = e.target.closest('.dd-item');
+  if (!b) return;
+  $('pBrand').value = b.dataset.v;
+  closeBrandDD();
+  toast('已填入品牌名');
+};
+document.addEventListener('click', e => {
+  if ($('brandDD').style.display === 'block' && !e.target.closest('.brand-wrap')) closeBrandDD();
+});
+
+// ---------- AI 推荐场景（根据产品生成适合的场景图环境） ----------
+$('aiScene').onclick = async e => {
+  e.preventDefault();
+  e.stopPropagation();
+  const name = $('pName').value.trim(), feats = $('pFeatures').value.trim();
+  if (!name) {
+    showStatus('imageStatus', 'AI 推荐场景需要先知道你的产品。请到「文案详情页」填写「产品名称」，再回来点这个按钮。', 'err');
+    toast('请先到「文案详情页」填写产品名称');
+    return;
+  }
+  const btn = e.target;
+  btn.disabled = true;
+  const old = btn.textContent;
+  btn.textContent = '生成中…';
+  try {
+    const out = await chat([{ role: 'user', content:
+      `你是电商视觉策划。产品：「${name}」${feats ? '。卖点：\n' + feats : ''}。\n` +
+      `请推荐 5 个适合给该产品拍亚马逊场景副图的环境（英语场景描述，具体到地点和氛围，比如 "a sunlit Scandinavian kitchen countertop with morning coffee props"）。\n` +
+      `要求：场景之间差异明显、覆盖不同使用人群；贴近欧美买家真实生活；每个场景附带一句中文说明和适合的理由。\n` +
+      `格式：每行一条「英语场景描述｜中文场景名（推荐理由）」，共 5 行，不要输出其他内容。` }]);
+    // 清掉上一次的 AI 选项
+    $('scene').querySelectorAll('option[data-ai]').forEach(o => o.remove());
+    const opts = out.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+      const parts = l.split(/[｜|]/);
+      return { v: parts[0].replace(/^\d+[.、)\s]*/, '').trim(), label: parts.slice(1).join('｜').trim() || parts[0] };
+    }).filter(o => o.v);
+    opts.forEach(o => {
+      const el = document.createElement('option');
+      el.dataset.ai = '1';
+      el.value = o.v;
+      el.textContent = '✦ ' + o.label;
+      $('scene').insertBefore(el, $('scene').firstChild);
+    });
+    if (opts.length) {
+      $('scene').selectedIndex = 0;
+      toast('已加入 ' + opts.length + ' 个 AI 推荐场景，已自动选中第一个');
+    } else {
+      showStatus('imageStatus', 'AI 没有返回有效场景，请重试。', 'err');
+    }
+  } catch (err) {
+    const msg = netError(err);
+    showStatus('imageStatus', msg, 'err');
+    toast(msg.length > 60 ? '调用失败，详见下方红色提示' : msg);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = old;
+  }
+};
+
+$('aiFeatures').onclick = async e => {
+  e.preventDefault();
+  const name = $('pName').value.trim(), extra = $('pExtra').value.trim();
+  if (!name) return showStatus('listingStatus', '请先填写「产品名称」，我再帮你生成卖点。', 'err');
+  const out = await aiField(e.target,
+    `你是资深亚马逊运营。产品：「${name}」${extra ? `。目标人群与说明：${extra}` : ''}。\n` +
+    `请写 5 条核心卖点与参数（中文），一行一条。要求：每条包含至少一个具体参数或功能点（材质/尺寸/容量/工艺/场景等）；\n` +
+    `实事求是，不编造认证和没有的数据；不使用"最好""第一""促销"等夸大促销词。只输出这 5 行。`);
+  if (out) { $('pFeatures').value = out; toast('已生成卖点，可自行修改'); }
+};
+
+$('aiExtra').onclick = async e => {
+  e.preventDefault();
+  const name = $('pName').value.trim(), feats = $('pFeatures').value.trim();
+  if (!name) return showStatus('listingStatus', '请先填写「产品名称」，我再帮你生成目标人群。', 'err');
+  const out = await aiField(e.target,
+    `你是资深亚马逊运营。产品：「${name}」${feats ? `。核心卖点：\n${feats}` : ''}。\n` +
+    `请给出目标人群与主打方向，格式（一行，用分号分隔三段）：\n` +
+    `「穿着者/使用者：…；购买决策人：…（亚马逊上实际下单付款的人，文案要打动他们）；主打方向：…」\n` +
+    `注意区分"谁用"和"谁买"：例如儿童产品使用者是孩子、买家是家长。总长不超过 60 字。只输出这一行。`);
+  if (out) { $('pExtra').value = out.split('\n')[0].trim(); toast('已生成，可自行修改'); }
+};
+
+// ---------- Listing ----------
+let lastListings = [];
+
+function showSite(code) {
+  document.querySelectorAll('#listingResults .result').forEach(p => p.style.display = p.dataset.code === code ? '' : 'none');
+  document.querySelectorAll('#siteTabs .site-tab').forEach(t => t.classList.toggle('active', t.dataset.code === code));
+}
+function addSiteTab(code, cn, lang) {
+  const bar = $('siteTabs');
+  bar.classList.add('show');
+  let b = bar.querySelector(`[data-code="${code}"]`);
+  if (!b) {
+    b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'site-tab';
+    b.dataset.code = code;
+    b.innerHTML = `<span class="t-code">${code}</span>${esc(cn)} · ${esc(lang)}`;
+    b.onclick = () => showSite(code);
+    bar.appendChild(b);
+  }
+  showSite(code);
+  bar.scrollLeft = bar.scrollWidth;
+}
+
+$('genListing').onclick = async () => {
+  const name = $('pName').value.trim(), features = $('pFeatures').value.trim();
+  const picked = pickedCodes().map(c => MARKETS.find(m => m[0] === c));
+  if (!name || !features) return showStatus('listingStatus', '请先填写产品名称和核心卖点。', 'err');
+  if (!picked.length) return showStatus('listingStatus', '请至少选择一个站点。', 'err');
+
+  const btn = $('genListing');
+  $('listingResults').innerHTML = '';
+  $('siteTabs').classList.remove('show');
+  $('siteTabs').innerHTML = '';
+  lastListings = [];
+  const brand = $('pBrand').value.trim();
+  // 每个站点单独请求，避免一次输出过长被截断
+  for (const [code, cn, lang] of picked) {
+    setBusy(btn, true, `正在生成 ${cn}站 · ${lastListings.length + 1}/${picked.length}`);
+    showStatus('listingStatus', '');
+    try {
+      let out = await chat([
+        { role: 'system', content: SYSTEM_PROMPT },
+        { role: 'user', content: userPrompt({ name, brand, features, extra: $('pExtra').value.trim(), code, lang }) }
+      ], true);
+      let l;
+      try {
+        l = { marketplace: code, language: lang, ...parseJSON(out) };
+      } catch (parseErr) {
+        // 第一次解析失败：让模型修正自己的输出，重试一次
+        out = await chat([
+          { role: 'system', content: SYSTEM_PROMPT + '\nIMPORTANT: Return STRICT valid JSON only. Escape all quotes inside string values with backslash. No markdown, no extra text.' },
+          { role: 'user', content: userPrompt({ name, brand, features, extra: $('pExtra').value.trim(), code, lang }) + '\n\nYour previous attempt was invalid JSON. Return ONLY the JSON object, nothing else.' }
+        ], true);
+        l = { marketplace: code, language: lang, ...parseJSON(out) };
+      }
+      lastListings.push(l);
+      renderListing(l, cn);
+    } catch (e) {
+      showStatus('listingStatus', `${cn}站生成失败。${netError(e)}`, 'err');
+      setBusy(btn, false, '重新生成');
+      return;
+    }
+  }
+  showStatus('listingStatus', `已生成 ${picked.length} 个站点。发布前请再核对一遍参数和实物是否一致。`, 'ok');
+  setBusy(btn, false, '重新生成');
+};
+
+const SYSTEM_PROMPT = `You are a senior Amazon listing copywriter and SEO specialist who writes natively in many languages.
+Rules you must follow:
+- Write natively for the target marketplace's shoppers, not a literal translation. Use local units (metric for EU/JP, imperial plus metric for US).
+- Title: max 180 characters, format "Brand + core keyword + key feature + material/size/quantity + use case". No promotional words, no special characters ! $ ? _ { } ^ ¬ ¦, no word repeated more than twice.
+- Exactly 5 bullet points. Each starts with a short capitalized benefit header followed by a colon-free dash or em-space, then details. Each under 250 characters.
+- Never use: best seller, #1, guarantee, free shipping, sale, discount, 100%, eco-friendly, non-toxic, antibacterial, FDA approved, cure/treat/prevent, or any unverifiable medical/environmental/superlative claims.
+- Do not invent specs, certifications, or numbers that were not provided.
+- search_terms: backend keywords, lowercase, space-separated, no commas, no brand names, no words already in the title, under 240 bytes.
+- description: 3 short paragraphs, plain text.
+- aplus: 4 A+ content module ideas, each with module type, headline, body text and a short image suggestion written in Simplified Chinese for the designer.
+Return ONLY valid JSON with this shape:
+{"title":"","bullets":["","","","",""],"description":"","search_terms":"","aplus":[{"module":"","headline":"","body":"","image_idea":""}]}`;
+
+function userPrompt(p) {
+  return `Marketplace: Amazon ${p.code}
+Output language: ${p.lang}
+Product (may be in Chinese): ${p.name}
+Brand: ${p.brand || '(none, start title with the product keyword)'}
+Features and specs:
+${p.features}
+Target audience / notes: ${p.extra || '(none)'}`;
+}
+
+function renderListing(l, cn) {
+  const issues = checkListing(l);
+  const pillIcon = { e: 'x', w: 'warn', o: 'check' };
+  const bytes = s => new TextEncoder().encode(s || '').length;
+  const item = (mark, label, body, count = '', cls = '', extra = '') => `
+    <div class="item">
+      <span class="item-icon">${mark}</span>
+      <div><div class="item-label">${label}</div><div class="item-body ${cls}">${esc(body)}</div>${extra}</div>
+      <div class="item-side"><span class="count">${count}</span><button class="copy" data-copy aria-label="复制${label}">${icon('copy', 15)}</button></div>
+    </div>`;
+  const el = document.createElement('section');
+  el.className = 'panel result';
+  el.innerHTML = `
+    <div class="panel-head">
+      <h2>${cn}站<small>${l.marketplace} · ${esc(l.language)}</small></h2>
+      <button class="btn sm" data-export>${icon('down', 14)}导出 TXT</button>
+    </div>
+    <div class="checks">${issues.map(([lv, m]) => `<span class="pill ${lv}">${icon(pillIcon[lv], 13)}${esc(m)}</span>`).join('')}</div>
+    <div class="list">
+      ${item('T', '标题', l.title, (l.title || '').length + ' 字符', 'title')}
+      ${(l.bullets || []).map((b, i) => item(i + 1, '卖点 ' + (i + 1), b, b.length + ' 字符')).join('')}
+    </div>
+    <div class="sub-head">描述与搜索词</div>
+    <div class="list">
+      ${item('D', '产品描述', l.description)}
+      ${item('K', '后台搜索词', l.search_terms, bytes(l.search_terms) + ' / 249 字节')}
+    </div>
+    <div class="sub-head">A+ 模块建议</div>
+    <div class="list">
+      ${(l.aplus || []).map((a, i) => item('A' + (i + 1), esc(a.module), `${a.headline}\n${a.body}`, '', '',
+        a.image_idea ? `<div class="idea">${icon('bulb', 15)}<span>配图建议：${esc(a.image_idea)}</span></div>` : '')).join('')}
+    </div>`;
+  el.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => {
+    const text = b.closest('.item').querySelector('.item-body').textContent;
+    navigator.clipboard.writeText(text).then(() => toast('已复制'));
+  });
+  el.querySelector('[data-export]').onclick = exportListings;
+  el.dataset.code = l.marketplace;
+  // 阿拉伯语等从右往左的语言：正文按 RTL 显示
+  if (/arabic/i.test(l.language || '')) el.querySelectorAll('.item-body').forEach(x => x.setAttribute('dir', 'rtl'));
+  $('listingResults').appendChild(el);
+  addSiteTab(l.marketplace, cn, l.language || '');
+}
+
+function exportListings() {
+  const txt = lastListings.map(l => [
+    `===== Amazon ${l.marketplace} (${l.language}) =====`,
+    `【Title】\n${l.title}`,
+    `【Bullets】\n${(l.bullets || []).map((b, i) => `${i + 1}. ${b}`).join('\n')}`,
+    `【Description】\n${l.description}`,
+    `【Search Terms】\n${l.search_terms}`,
+    `【A+】\n${(l.aplus || []).map(a => `- [${a.module}] ${a.headline}\n  ${a.body}\n  配图：${a.image_idea || ''}`).join('\n')}`
+  ].join('\n\n')).join('\n\n\n');
+  download(new Blob([txt], { type: 'text/plain;charset=utf-8' }), `listing-${Date.now()}.txt`);
+}
+
+// ---------- 图片 ----------
+let srcFile = null;
+function setFile(f) {
+  if (!f || !f.type.startsWith('image/')) return;
+  srcFile = f;
+  $('thumb').innerHTML = `<img src="${URL.createObjectURL(f)}" alt="">`;
+  $('dropTitle').textContent = '更换照片';
+  $('dropSub').textContent = f.name;
+}
+$('imgFile').onchange = e => setFile(e.target.files[0]);
+['dragenter', 'dragover'].forEach(t => $('drop').addEventListener(t, e => { e.preventDefault(); $('drop').classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => $('drop').addEventListener(t, e => { e.preventDefault(); $('drop').classList.remove('over'); }));
+$('drop').addEventListener('drop', e => setFile(e.dataTransfer.files[0]));
+
+const mode = () => radio('imgMode');
+const RULES = {
+  main: ['主图规范 · 产品占画面', '85<small>%</small>', '纯白背景 RGB 255，不能有文字、道具和水印'],
+  scene: ['场景图位置 · 副图', '2–7<small>张</small>', '也可用于 A+ 页面。生成后仍需人工核对产品细节']
+};
+document.querySelectorAll('input[name=imgMode]').forEach(r => r.onchange = () => {
+  $('sceneOpts').style.display = mode() === 'scene' ? '' : 'none';
+  const [label, num, sub] = RULES[mode()];
+  $('ruleLabel').textContent = label; $('ruleNum').innerHTML = num; $('ruleSub').textContent = sub;
+});
+
+const KEEP = 'Keep the product EXACTLY identical to the uploaded photo: same shape, proportions, colors, materials, logos, labels and printed text. Do not redesign, add or remove any part of the product.';
+
+function imagePrompt() {
+  if (mode() === 'main') {
+    return `Create an Amazon-compliant main product image from this photo. ${KEEP}
+Pure white background (RGB 255,255,255) filling the entire canvas. Product centered and filling about 85% of the frame. Professional e-commerce studio lighting, crisp focus, true-to-life color, at most a very subtle soft shadow directly under the product.
+No text, no logos added, no badges, no watermark, no props, no accessories that are not included, no people, no borders.`;
+  }
+  const scene = $('scene').value === 'custom' ? '' : $('scene').value;
+  const extra = $('sceneExtra').value.trim();
+  return `Create a photorealistic Amazon lifestyle image. Place the product from the photo naturally in ${scene || 'a fitting realistic setting'}. ${KEEP}
+${extra ? 'Additional direction (may be in Chinese): ' + extra + '\n' : ''}Realistic scale relative to surroundings, natural lighting and shadows consistent with the scene, shallow depth of field keeping the product sharp and as the clear hero of the image. Commercial advertising photography quality. No text, no watermark.`;
+}
+
+const readDataURL = f => new Promise((res, rej) => {
+  const r = new FileReader();
+  r.onload = () => res(r.result); r.onerror = () => rej(new Error('读取图片文件失败'));
+  r.readAsDataURL(f);
+});
+
+$('genImage').onclick = async () => {
+  if (!srcFile) return showStatus('imageStatus', '请先选择一张产品照片。', 'err');
+  const key = cfg('imgKey') || cfg('textKey');
+  const base = trimBase(cfg('imgBase') || 'https://ark.cn-beijing.volces.com/api/v3');
+  const model = cfg('imgModel') || 'doubao-seedream-5-0-flash-260915';
+  if (!key) return showStatus('imageStatus', '还没有填写图片模型。请到「设置」里填写 API Key，然后点保存。', 'err');
+  const provider = /volces\.com/.test(base) ? 'ark' : /dashscope/.test(base) ? 'ali' : 'openai';
+  const n = +radio('imgN');
+  const size = mode() === 'main' ? '1024x1024' : $('sceneSize').value;
+  const prompt = imagePrompt();
+  const btn = $('genImage');
+
+  setBusy(btn, true, '生成中，约 30 秒到 2 分钟');
+  showStatus('imageStatus', '');
+  let dataUrl = '';
+  try {
+    dataUrl = provider === 'openai' ? '' : await readDataURL(srcFile);
+  } catch (e) { showStatus('imageStatus', '生成失败。' + e.message, 'err'); setBusy(btn, false, '再生成一组'); return; }
+
+  let done = 0;
+  try {
+    for (let i = 0; i < n; i++) {
+      if (n > 1) setBusy(btn, true, `生成中（第 ${i + 1}/${n} 张）…`);
+      let src = '';
+      if (provider === 'ark') {
+        // 火山方舟豆包图片模型：Seedream（4.0/5.0，生成+编辑一体）与 SeedEdit（纯改图）
+        const isSeedream = /seedream/i.test(model);
+        const body = { model, prompt, image: [dataUrl], response_format: 'b64_json', watermark: false };
+        if (isSeedream) {
+          // Seedream 5.0：size 用 1K/2K 等级；主图用 2K 正方形，方便导出 2000×2000
+          body.size = mode() === 'main' ? '2K' : (size === '1536x1024' || size === '1024x1536' ? '2K' : '2K');
+        } else {
+          body.size = size;
+          body.guidance_scale = 5.5;
+        }
+        const r = await fetch(base + '/images/generations', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+          body: JSON.stringify(body)
+        });
+        const text = await r.text();
+        if (!r.ok) throw new Error(`豆包返回错误 ${r.status}：${text.slice(0, 400)}`);
+        const d = JSON.parse(text).data[0];
+        src = d.b64_json ? 'data:image/png;base64,' + d.b64_json : d.url;
+      } else if (provider === 'ali') {
+        // 阿里百炼 通义千问图像编辑：multimodal 消息格式
+        const r = await fetch(base + '/api/v1/services/aigc/multimodal-generation/generation', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+          body: JSON.stringify({ model, messages: [{ role: 'user', content: [{ image: dataUrl }, { text: prompt }] }] })
+        });
+        const text = await r.text();
+        if (!r.ok) throw new Error(`通义返回错误 ${r.status}：${text.slice(0, 400)}`);
+        const j = JSON.parse(text);
+        const parts = j.output?.choices?.[0]?.message?.content || [];
+        const imgPart = parts.find(p => p.image);
+        if (!imgPart) throw new Error('通义返回内容里没有图片：' + text.slice(0, 300));
+        src = imgPart.image;
+      } else {
+        // OpenAI 兼容 /images/edits
+        const fd = new FormData();
+        fd.append('model', model);
+        fd.append('image', srcFile);
+        fd.append('prompt', prompt);
+        fd.append('n', '1');
+        fd.append('size', size);
+        fd.append('quality', radio('imgQuality'));
+        const r = await fetch(base + '/images/edits', { method: 'POST', headers: { Authorization: 'Bearer ' + key }, body: fd });
+        const text = await r.text();
+        if (!r.ok) throw new Error(`服务商返回错误 ${r.status}：${text.slice(0, 400)}`);
+        const d = JSON.parse(text).data[0];
+        src = d.b64_json ? 'data:image/png;base64,' + d.b64_json : d.url;
+      }
+      await addImage(src);
+      done++;
+    }
+    showStatus('imageStatus', `已生成 ${done} 张。`, 'ok');
+  } catch (e) {
+    showStatus('imageStatus', (done ? `已生成 ${done} 张，之后失败：` : '生成失败。') + netError(e), done ? 'err' : 'err');
+  }
+  setBusy(btn, false, '再生成一组');
+};
+
+async function addImage(src) {
+  const img = await loadImg(src);
+  const fig = document.createElement('figure');
+  fig.className = 'tile';
+  const isMain = mode() === 'main';
+  fig.innerHTML = `<img src="${src}" alt="生成的产品图"><figcaption>
+    ${isMain ? whiteCheck(img) : '<span class="pill n">场景副图</span>'}
+    <span class="btns">
+      <button class="btn sm" data-dl>${icon('down', 14)}下载</button>
+      ${isMain ? `<button class="btn sm ghost" data-dl2k>${icon('down', 14)}2000×2000</button>` : ''}
+    </span>
+  </figcaption>`;
+  fig.querySelector('[data-dl]').onclick = async () => download(await (await fetch(src)).blob(), `amazon-${Date.now()}.png`);
+  const dl2k = fig.querySelector('[data-dl2k]');
+  if (dl2k) dl2k.onclick = () => toWhiteSquare(img, 2000).toBlob(b => download(b, `amazon-main-2000-${Date.now()}.jpg`), 'image/jpeg', 0.95);
+  $('galleryPanel').style.display = '';
+  $('gallery').prepend(fig);
+}
+
+// 检查四周边缘是否为纯白（亚马逊主图要求 RGB 255）
+function whiteCheck(img) {
+  const c = document.createElement('canvas');
+  c.width = img.naturalWidth; c.height = img.naturalHeight;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(img, 0, 0);
+  const { data } = ctx.getImageData(0, 0, c.width, c.height);
+  const w = c.width, h = c.height, band = Math.max(4, Math.round(w * 0.02));
+  let total = 0, pure = 0, near = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (x >= band && x < w - band && y >= band && y < h - band) continue;
+    const i = (y * w + x) * 4, m = Math.min(data[i], data[i + 1], data[i + 2]);
+    total++; if (m === 255) pure++; if (m >= 250) near++;
+  }
+  if (pure / total > 0.98) return `<span><span class="pill o">${icon('check', 13)}背景纯白，符合主图要求</span></span>`;
+  if (near / total > 0.95) return `<span><span class="pill w">${icon('warn', 13)}接近纯白，下载 2000 版会自动修正</span></span>`;
+  return `<span><span class="pill e">${icon('x', 13)}背景不是纯白，建议重新生成</span></span>`;
+}
+
+// 放到白色方形画布上，并把接近白色的像素修成纯白
+function toWhiteSquare(img, size) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size, size);
+  const s = Math.min(size / img.naturalWidth, size / img.naturalHeight);
+  const w = img.naturalWidth * s, h = img.naturalHeight * s;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+  const d = ctx.getImageData(0, 0, size, size);
+  for (let i = 0; i < d.data.length; i += 4)
+    if (d.data[i] >= 248 && d.data[i + 1] >= 248 && d.data[i + 2] >= 248) d.data[i] = d.data[i + 1] = d.data[i + 2] = 255;
+  ctx.putImageData(d, 0, 0);
+  return c;
+}
+
+// ---------- 工具 ----------
+function loadImg(src) {
+  return new Promise((res, rej) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = rej; i.src = src; });
+}
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function showStatus(id, msg, kind = '') {
+  const el = $(id);
+  el.className = 'status' + (msg ? ' show' : '') + (kind ? ' ' + kind : '');
+  el.innerHTML = msg ? icon(kind === 'err' ? 'warn' : kind === 'ok' ? 'check' : 'info', 16) + `<span>${esc(msg)}</span>` : '';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# Local editor and hosting metadata
+.DS_Store
+.workbuddy/
+.*.genie
+.openai/
+.env
+.env.*
+*.command
+
+# Legacy cover creation inputs
+/assets/works/covers/_covers-spec.json
+/assets/works/covers/_make-covers.py
