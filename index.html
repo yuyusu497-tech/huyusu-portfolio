@@ -1,0 +1,1417 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HUYUSU · 胡钰素 Suki — UI/UX 设计师 &amp; AI 赋能者</title>
+<meta name="description" content="胡钰素 Suki，从 UI/UX 设计师走向 AI 赋能者。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Noto+Sans+SC:wght@200;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="preload" as="image" href="assets/hero-human.jpg" fetchpriority="high">
+<style>
+  :root {
+    --bg: #03060d;
+    --text: #f2f6fb;
+    --muted: rgba(226, 236, 248, .66);
+    --line: rgba(226, 236, 248, .2);
+    --accent: #6fd3ff;
+    --accent-strong: #2f8dff;
+    --warm: #ffb36b;
+    --glass: rgba(14, 22, 38, .45);
+    --serif: "Instrument Serif", "Songti SC", "STSong", serif;   /* 只用于首屏 Hi, I'm Suki */
+    --sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei Light", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scrollbar-width: none; }
+  html::-webkit-scrollbar { display: none; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 200 16px/1.6 var(--sans);
+  }
+  a { color: inherit; text-decoration: none; }
+  h1, h2, h3, b, strong, dt, button, input { font-weight: 200; }
+
+  /* 滚动长度决定整段运镜的节奏 */
+  .scroll { height: 1250vh; }
+
+  /* ---------- 画面层 ---------- */
+  .scene { position: fixed; inset: 0; overflow: hidden; background: var(--bg); }
+  .stage { position: absolute; inset: 0; }
+  .stage > * { position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+    object-fit: cover; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+  #journey:not(.ready) { visibility: hidden; }
+  #dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .scrim { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: linear-gradient(90deg, rgba(3,6,13,.93) 0%, rgba(3,6,13,.85) 30%, rgba(3,6,13,.45) 44%, transparent 58%); }
+  /* 工作经历时压暗并虚化背景视频，让文字读起来不花；不改视频本身 */
+  .dim { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    -webkit-backdrop-filter: blur(10px) saturate(.55); backdrop-filter: blur(10px) saturate(.55);
+    background: radial-gradient(ellipse 70% 75% at center, rgba(3,6,13,.82), rgba(3,6,13,.58)); }
+  .vignette { position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 58%, rgba(0,0,0,.5)); }
+
+  /* ---------- 文字层：由脚本按滚动进度控制透明度 / 模糊 / 位移 ---------- */
+  .layer { position: fixed; z-index: 3; opacity: 0; pointer-events: none; will-change: opacity, transform; }
+  .layer.live { pointer-events: auto; }
+
+  /* 01 首屏卡片 */
+  .hero-card {
+    opacity: 1; left: 0; right: 0; bottom: clamp(16px, 5vh, 48px); margin: 0 auto;
+    width: calc(100% - 2 * clamp(16px, 4vw, 56px)); max-width: calc(100% - 2 * clamp(16px, 4vw, 56px));
+    display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 2fr) auto; align-items: center; gap: clamp(20px, 2.4vw, 40px);
+    padding: clamp(20px, 2.4vw, 32px) clamp(22px, 2.8vw, 40px);
+    border-radius: 6px; background: rgba(16, 26, 44, .5);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(160, 210, 255, .14);
+  }
+  .hero-card h1 { margin: 0; font: 400 clamp(38px, 4vw, 62px)/1.02 var(--serif); letter-spacing: -.01em; white-space: nowrap; }
+  .hero-card h1 small { display: block; margin-top: 8px; font-size: clamp(15px, 1.3vw, 22px); color: var(--muted); letter-spacing: 0; white-space: normal; line-height: 1.4; }
+  .hero-card h1 small i { color: var(--accent); }
+  .hero-card h1 i { font-style: italic; color: var(--accent); }
+  /* 首屏右侧：三项数字介绍 */
+  .stats { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 2.8vw, 48px);
+    padding-left: clamp(24px, 2.8vw, 48px); border-left: 1px solid var(--line); }
+  .stats dt { font: 400 clamp(26px, 2.4vw, 44px)/1.2 var(--sans); color: var(--accent); white-space: nowrap; }
+  /* 「近 10 年」后的「工作经验」缩小跟在同一行 */
+  .stats dt small { display: inline; margin-left: .3em; font-size: clamp(13px, 1vw, 16px); letter-spacing: 0; color: var(--text); }
+  .stats dd { text-align: justify; text-align-last: left; text-justify: inter-ideograph; margin: 12px 0 0; font-size: 15px; line-height: 1.75; color: var(--muted); }
+  .orb {
+    position: relative; flex: none; width: 46px; height: 46px; border-radius: 50%;
+    display: grid; place-items: center; background: var(--accent-strong); color: #fff;
+    box-shadow: 0 0 24px rgba(47, 141, 255, .65); transition: transform .3s;
+  }
+  .orb:hover { transform: scale(1.08); }
+  .orb svg { width: 18px; height: 18px; }
+
+  /* 02 侧脸字幕 */
+  .caption { left: clamp(16px, 6vw, 96px); top: 50%; translate: 0 -50%; max-width: min(720px, 82vw); }
+  .caption h2 { font-size: clamp(32px, 3.2vw, 50px) !important; line-height: 1.18 !important; }
+  .caption p { max-width: 33em; }
+  .caption h2 span { white-space: nowrap; }
+  .kicker { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; letter-spacing: .2em;
+    text-transform: uppercase; color: var(--muted); }
+  .kicker::before { content: ""; width: 26px; height: 1px; background: currentColor; }
+  .caption h2 { margin: 14px 0 12px; font: 200 clamp(36px, 4.2vw, 64px)/1.05 var(--sans); }
+  .caption p { margin: 0; color: var(--muted); }
+  /* 个人介绍：名字 / 身份 / 一句话 / 两段正文 / 学历 */
+  .intro { margin-top: 18px; width: min(580px, 38vw); }
+  .intro h2 { margin: 0; font: 300 clamp(34px, 3.3vw, 52px)/1.15 var(--sans); color: var(--text); letter-spacing: .01em; }
+  .intro h2 b { font-weight: 400; }
+  .intro h2 span { margin-left: .35em; font: italic 400 1em/1 var(--serif); color: var(--accent); }
+  .intro .role { margin: 10px 0 0; font-size: 19px; font-weight: 200; color: rgba(111, 211, 255, .88); letter-spacing: .04em; }
+  .intro .lead { margin: 26px 0 14px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 23px; font-weight: 600; color: #fff; }
+  .intro p { margin: 0 0 14px; font-size: 20px; font-weight: 400; line-height: 1.85; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 14px rgba(0,0,0,.7); }
+  .intro p strong { font-weight: 500; }
+  .intro .edu { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 19px; font-weight: 200; color: rgba(111, 211, 255, .88); letter-spacing: .04em; }
+  .caption .kicker { font-size: 14px; }
+
+  /* 作品卡片在入场时从中间旋开，落点由网格决定。 */
+  .cards { --gap: clamp(12px, 1.4vw, 22px);
+    inset-inline: 0; margin-inline: auto; top: 120px;
+    width: min(calc(3 * clamp(220px, 18vw, 320px) + 2 * var(--gap) + 32px), calc(100% - 48px));
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap);
+    padding: 12px; max-height: var(--cards-room, 80dvh); overflow-x: hidden; overflow-y: auto;
+    scrollbar-width: thin; scrollbar-color: rgba(160, 210, 255, .18) transparent; }
+  @media (min-width: 761px) { .card:last-child:nth-child(3n + 1) { grid-column: 2; } }
+  .card {
+    position: relative; min-width: 0; border-radius: 10px;
+    padding: 0; display: flex; flex-direction: column; overflow: hidden;
+    background: rgba(10, 16, 30, .78);
+    border: 1px solid rgba(170, 215, 255, .14);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+    transition: transform .5s cubic-bezier(.2, .7, .2, 1), border-color .4s, box-shadow .4s;
+  }
+  .card:hover { transform: translateY(-6px); border-color: rgba(111, 211, 255, .45);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .45), 0 0 0 1px rgba(111, 211, 255, .12); }
+  /* 作品封面采用素材的 4:3 比例，完整显示画面和底部标题。 */
+  .card .thumb { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; }
+  .card .meta { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px;
+    border-top: 1px solid rgba(170, 215, 255, .1); }
+  .card .dot { display: none; }
+  .card b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-weight: 500; font-size: 16px; line-height: 1.35; color: #fff; letter-spacing: .01em; }
+  .card small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    color: rgba(200, 220, 245, .6); font-size: 13px; line-height: 1.4; letter-spacing: .02em; }
+
+  /* 作品详情弹层 */
+  .viewer { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column;
+    background: #03060d;
+    opacity: 0; transition: opacity .15s; }
+  .viewer.open { opacity: 1; }
+  .viewer[hidden] { display: none; }
+  .viewer {
+    --gutter: clamp(18px, 4vw, 56px);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", system-ui, sans-serif;
+    font-weight: 400; color: #f5f5f7; background: #101113;
+  }
+  .v-bar { position: absolute; inset: 0 0 auto; z-index: 1; display: flex; align-items: center; gap: 18px; padding: 10px var(--gutter);
+    border-bottom: 1px solid #35363a; background: #191a1d; }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .v-bar { background: linear-gradient(135deg, rgba(40,44,52,.76), rgba(20,22,28,.72));
+      border-bottom-color: rgba(255,255,255,.16);
+      -webkit-backdrop-filter: blur(16px) saturate(125%);
+      backdrop-filter: blur(16px) saturate(125%); }
+  }
+  .v-bar .v-close { background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.15); }
+  .v-bar button:hover { background: rgba(255,255,255,.13); }
+  .v-nav { flex: 1; display: grid; align-items: center; gap: 8px; grid-template-columns: minmax(0,1fr) 44px minmax(0,1fr); }
+  .v-nav button, .v-close { font: inherit; color: inherit; cursor: pointer; border: none; }
+  .v-nav button { text-align: left; background: transparent; padding: 4px 12px;
+    min-height: 44px; border-radius: 10px; line-height: 1.4; }
+  .v-nav button:last-child { text-align: right; margin-right: 52px; }
+  .v-nav .v-home { display: grid; place-items: center; padding: 0; color: #f5f5f7; }
+  .v-home img { display: block; width: 23px; height: 23px; object-fit: contain;
+    filter: brightness(0) invert(96%); }
+  .v-bar .v-close { position: absolute; right: var(--gutter); }
+  @media (max-width: 600px) { .v-bar .v-close { right: 12px; } }
+  .v-nav button:hover, .v-close:hover { background: #303136; }
+  .v-nav span { display: block; font-size: .8125rem; color: #b6b7be; }
+  .v-nav strong { display: block; font-size: .9375rem; font-weight: 600; margin-top: 2px; }
+  .v-close { flex: none; border-radius: 50%; width: 44px; height: 44px;
+    background: #27282c; font-size: 24px; }
+  .viewer button:focus-visible { outline: 2px solid #91c4ff; outline-offset: 2px; }
+  .v-body { isolation: isolate; flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: var(--bar-height, 72px) var(--gutter) 48px; }
+  .v-intro { max-width: 1100px; margin: clamp(28px, 5vw, 64px) auto clamp(24px, 3vw, 40px); }
+  .v-intro h2 { margin: 0; font-size: clamp(1.75rem, 3.8vw, 3.25rem); line-height: 1.16;
+    font-weight: 650; letter-spacing: -.025em; text-wrap: balance; }
+  .v-intro small { display: block; margin-top: 10px; font-size: .875rem; color: #a7a8af; }
+  .v-original { display: inline-block; margin-top: 16px; color: var(--accent); font-size: 1rem; text-decoration: underline; text-underline-offset: 4px; }
+  .v-original:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .v-intro p { max-width: 42em; margin: 18px 0 0; font-size: clamp(1rem, 1.4vw, 1.1875rem);
+    color: #d6d6db; line-height: 1.65; }
+  @media (max-width: 600px) {
+    .v-bar { gap: 8px; padding: 8px 12px; }
+    .v-nav button { padding: 4px; }
+    .v-nav strong { font-size: .8125rem; }
+  }
+  .v-body img { display: block; width: 100%; max-width: 1100px; height: auto; margin: 0 auto; }
+  .v-body img { vertical-align: top; }
+  .v-body img.v-page-start { margin-top: clamp(24px, 4vw, 48px); }
+  .v-body video { display: block; width: 100%; max-width: 1100px; margin: 0 auto; background: #000; border-radius: 4px; }
+
+  /* ---------- 作品图保护：禁止拖拽 / 选中 / 长按菜单 ---------- */
+  .v-body img, .thumb, .qr-card img, .v-shot img {
+    -webkit-user-drag: none; -khtml-user-drag: none; user-drag: none;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+  .v-shot { position: relative; margin: 0 auto; max-width: 1100px; }
+  .v-shot > img { display: block; width: 100%; height: auto; pointer-events: none; }
+  .v-shot.v-page-start { margin-top: clamp(24px, 4vw, 48px); }
+  .v-shot::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+  .v-shot .wm { position: absolute; right: 14px; bottom: 12px; z-index: 2; pointer-events: none;
+    font: 400 12px/1 var(--sans); letter-spacing: .06em;
+    color: rgba(120, 130, 145, .38); text-shadow: 0 1px 0 rgba(255,255,255,.5); }
+
+  /* 05 理念：隧道中心 */
+  .quote { left: 50%; top: 50%; translate: -50% -50%; width: min(920px, calc(100vw - 32px)); text-align: center;
+    font: 200 clamp(26px, 2.8vw, 40px)/1.45 var(--sans); text-shadow: 0 2px 18px rgba(0,0,0,.6); }
+  .quote::before { content: ""; position: absolute; inset: -60px -80px; z-index: -1; border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(3,6,13,.7), transparent 70%); }
+  .pill { display: inline-block; padding: 0 .5em; border-radius: 999px; line-height: 1.35;
+    background: var(--accent-strong); color: #fff; box-shadow: 0 0 18px rgba(47, 141, 255, .6); }
+
+  /* 05 联系 */
+  .contact { left: 50%; top: 50%; translate: -50% -50%; width: min(540px, calc(100vw - 32px)); text-shadow: 0 1px 10px rgba(0,0,0,.8); }
+  /* 04 工作经历：时间 / 公司 | 职位 / 要点 */
+  .career { left: 50%; top: 50%; translate: -50% -50%; width: min(1100px, calc(100vw - 32px)); }
+  .career::before { content: ""; position: absolute; inset: -70px -110px; z-index: -1; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(3,6,13,.96) 66%, rgba(3,6,13,.7) 84%, rgba(3,6,13,0)); }
+  .career .kicker { font-size: 15px; }
+  .career .kicker em { margin-left: 6px; font-style: normal; color: var(--accent); letter-spacing: .1em; }
+  .career article { margin-top: 24px; }
+  .career time { display: flex; align-items: center; gap: 10px; font-size: 17px; color: var(--muted); letter-spacing: .04em; }
+  .career time::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .career h4 { margin: 8px 0 8px; display: flex; align-items: center; flex-wrap: wrap; gap: 14px; font-size: 26px; font-weight: 400; }
+  .career h4 b { font-weight: 400; color: var(--accent); }
+  .career h4 i { width: 1px; height: 14px; background: var(--line); }
+  .career-reading { max-height: calc(100dvh - 160px); overflow-y: auto; }
+  .career article p { margin: 0; }
+  .career article p, .career ul { margin: 0; padding-left: 18px; color: rgba(236, 243, 252, .94); font-size: 19px; line-height: 1.7;
+    text-shadow: 0 1px 8px rgba(0,0,0,.9); }
+  .career article p { padding-left: 0; }
+  .career li + li { margin-top: 3px; }
+  .career li b { font-weight: 600; color: #fff; }   /* 项目名加粗，扫一眼就能看到做过什么 */
+  .career li::marker { color: var(--accent); }
+  .contact h3 { text-align: center; margin: 0 0 32px; font: 600 clamp(34px, 3.4vw, 48px)/1.15 var(--sans); letter-spacing: .02em; }
+  .contact h3 i { font-style: normal; color: var(--accent); }
+  .contact .rows { border-top: 1px solid var(--line); }
+  .contact button.row { width: 100%; font: inherit; color: inherit; text-align: left; background: none; border: 0;
+    border-bottom: 1px solid var(--line); cursor: pointer; }
+  .contact .row { display: grid; grid-template-columns: 5.5em 1fr 20px; align-items: center; gap: 12px;
+    padding: 18px 2px; border-bottom: 1px solid var(--line); transition: color .2s, padding .2s; }
+  .contact .row small { font-size: 14px; color: var(--muted); letter-spacing: .06em; }
+  .contact .row b { font-weight: 300; font-size: clamp(20px, 1.8vw, 24px); letter-spacing: .02em; color: var(--text); }
+  .contact .row svg { width: 18px; height: 18px; color: var(--muted); transition: color .2s, transform .2s; }
+  .contact .row:hover b, .contact .row:hover svg { color: var(--accent); }
+  .contact a.row:hover svg { transform: translate(2px, -2px); }
+  .qr { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px;
+    background: rgba(2, 5, 12, .72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .qr[hidden] { display: none; }
+  .qr-card { position: relative; width: min(300px, 100%); padding: 18px 18px 16px; border-radius: 8px; background: #fff;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5), 0 0 0 1px rgba(160, 210, 255, .2); text-align: center; }
+  .qr-card img { display: block; width: 100%; height: auto; border-radius: 4px; }
+  .qr-card p { margin: 10px 0 0; font-size: 13px; color: #555; }
+  .qr-close { position: absolute; top: -14px; right: -14px; width: 32px; height: 32px; border-radius: 50%; border: 0;
+    font: 300 20px/1 var(--sans); color: #fff; background: var(--accent-strong); cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+  .contact .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 28px; }
+  .contact .btn { font-family: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 18px;
+    border-radius: 4px; font-size: 15px; color: var(--text); border: 1px solid rgba(255,255,255,.22);
+    background: rgba(255,255,255,.04); transition: border-color .2s, background .2s; }
+  .contact .btn svg { width: 16px; height: 16px; }
+  .contact .btn:hover { border-color: var(--accent); }
+  .contact .btn.primary { border-color: transparent; background: var(--accent-strong); color: #fff; box-shadow: 0 0 20px rgba(47, 141, 255, .45); }
+  .contact .btn.primary:hover { background: #4a9dff; }
+
+  /* ---------- 悬浮居中导航 ---------- */
+  .nav {
+    position: fixed; z-index: 5; top: 20px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 999px;
+    background: var(--glass); border: 1px solid rgba(160, 210, 255, .14);
+    backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+    animation: navIn .9s cubic-bezier(.2, .7, .2, 1) both;
+  }
+  @keyframes navIn { from { opacity: 0; transform: translate(-50%, -12px); } }
+  .brand { padding: 12px 20px 12px 24px; font-size: 22px; font-weight: 400; letter-spacing: .1em; white-space: nowrap; }
+  .sep { width: 1px; height: 30px; background: rgba(255, 255, 255, .16); }
+  .links { position: relative; display: flex; }
+  .links a { position: relative; z-index: 1; padding: 12px 22px; font-size: 24px; font-weight: 400; color: var(--muted);
+    border-radius: 999px; white-space: nowrap; transition: color .3s; }
+  .links a:hover, .links a.on { color: var(--text); }
+  .indicator { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-radius: 999px;
+    background: rgba(160, 210, 255, .16);
+    transition: transform .5s cubic-bezier(.3, .8, .2, 1), width .5s cubic-bezier(.3, .8, .2, 1); }
+
+  /* ---------- 进度 ---------- */
+  .progress {
+    position: fixed; z-index: 4; right: clamp(16px, 3vw, 40px); top: 50%; translate: 0 -50%;
+    display: grid; gap: 14px; justify-items: end;
+  }
+  .progress a { display: flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: .14em; color: transparent; transition: color .4s; }
+  .progress a::after { content: ""; width: 14px; height: 1px; background: rgba(255,255,255,.35); transition: width .4s, background .4s; }
+  .progress a:hover { color: var(--muted); }
+  .progress a.on { color: var(--text); }
+  .progress a.on::after { width: 30px; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+  .scroll-hint {
+    position: fixed; z-index: 4; left: 50%; top: 120px; translate: -50% 0;
+    display: grid; justify-items: center; gap: 8px; font-size: 18px; letter-spacing: .2em; color: var(--muted);
+    transition: opacity .5s;
+  }
+  .scroll-hint i { width: 1px; height: 50px; background: rgba(255,255,255,.25); position: relative; overflow: hidden; }
+  .scroll-hint i::after { content: ""; position: absolute; left: 0; right: 0; height: 40%; background: var(--text);
+    animation: drop 1.8s ease-in-out infinite; }
+  @keyframes drop { from { top: -40%; } to { top: 100%; } }
+
+  @media (min-width: 761px) and (max-width: 1280px) {
+    .hero-card { grid-template-columns: minmax(0, 1fr) auto; gap: 20px; }
+    .stats { grid-column: 1 / -1; grid-row: 2; padding: 20px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+  }
+
+  @media (max-width: 760px) {
+    .contact .row { grid-template-columns: 1fr 18px; grid-template-rows: auto auto; gap: 4px 10px; padding: 14px 0; }
+    .contact .row small { grid-column: 1 / -1; }
+    .contact .row b { font-size: 18px; }
+    .brand, .sep { display: none; }
+    .scrim { background: linear-gradient(180deg, rgba(3,6,13,.15) 0%, rgba(3,6,13,.78) 30%, rgba(3,6,13,.78) 72%, rgba(3,6,13,.15) 100%); }
+    .links a { padding: 8px 11px; }
+    .progress, .scroll-hint { display: none; }
+    .cards { --gap: 8px; width: min(calc(80vw + 28px), calc(100% - 32px));
+      grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 9px; }
+    .card .meta { padding: 8px 10px 10px; }
+    .card b { font-size: 13px; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2; line-clamp: 2; min-height: 2.7em; }
+    .card small { display: none; }
+    .hero-card { width: auto; grid-template-columns: 1fr auto; gap: 14px 16px; }
+    .hero-card h1 { white-space: normal; }
+    .stats { grid-column: 1 / -1; grid-row: 2; grid-template-columns: 1fr; gap: 10px; padding: 14px 0 0; border-left: 0; border-top: 1px solid var(--line); }
+    .stats div { display: grid; grid-template-columns: 5.2em 1fr; align-items: baseline; column-gap: 12px; }
+    .stats dt { font-size: 22px; }
+    .stats dt small { display: block; margin: 4px 0 0; font-size: 11px; color: var(--muted); }
+    .intro { width: calc(100vw - 32px); }
+    .intro h2 { font-size: 28px; }
+    .intro .lead { margin: 18px 0 10px; padding-top: 16px; font-size: 17px; }
+    .intro p { font-size: 15px; line-height: 1.7; margin-bottom: 8px; }
+    .career { width: calc(100vw - 32px); top: 70px; translate: -50% 0; }
+    .career::before { inset: -40px -16px; }
+    .career article { margin-top: 10px; }
+    .career h4 { font-size: 18px; gap: 0 10px; margin: 3px 0 4px; }
+    .career h4 i { display: none; }
+    .career h4 span { color: var(--muted); font-size: 15px; }
+    .career-reading { max-height: calc(100dvh - 88px); }
+    .career article p, .career ul { font-size: 14.5px; line-height: 1.45; }
+    .career li + li { margin-top: 2px; }
+    .stats dd { margin: 0; font-size: 12.5px; line-height: 1.6; }
+  }
+</style>
+</head>
+<body>
+  <div class="scroll" id="scroll"></div>
+
+  <div class="scene">
+    <div class="stage" id="stage">
+      <video id="journey-preview" muted playsinline preload="none" aria-hidden="true"></video>
+      <video id="journey" muted playsinline preload="none" aria-hidden="true"></video>
+      <img id="human" src="assets/hero-human.jpg" alt="人物肖像" fetchpriority="high">
+      <canvas id="reveal" aria-hidden="true"></canvas>
+    </div>
+    <div class="scrim" id="scrim"></div>
+    <div class="dim" id="dim"></div>
+    <canvas id="dust"></canvas>
+    <div class="vignette"></div>
+  </div>
+
+  <nav class="nav" aria-label="主导航">
+    <a class="brand" href="#" data-to="0">HUYUSU</a>
+    <span class="sep"></span>
+    <div class="links" id="links">
+      <span class="indicator" id="indicator"></span>
+      <a href="#" data-to="0">首页</a>
+      <a href="#" data-to="2">作品</a>
+      <a href="#" data-to="3">经验</a>
+      <a href="#" data-to="4">理念</a>
+      <a href="#" data-to="5">联系</a>
+    </div>
+  </nav>
+
+  <!-- 01 首屏 -->
+  <section class="layer hero-card" data-show="-1,0,.017,.043">
+    <h1>Hi, I'm <i>Suki</i><small>Senior UI/UX Designer · <i>Web &amp; Visual Design.</i></small></h1>
+    <dl class="stats">
+      <div><dt>近10年<small>多领域设计经验</small></dt><dd>参与建行金融、企业服务与电商项目，兼顾视觉表现与信息层级，让复杂业务清晰呈现、易于理解。</dd></div>
+      <div><dt>0→1<small>设计与落地</small></dt><dd>独立主导过4款产品设计，覆盖需求梳理、交互、视觉与组件规范，协同研发推进上线，兼顾多端一致性。</dd></div>
+      <div><dt>AI<small>辅助设计与验证</small></dt><dd>结合 AI 辅助视觉探索与可交互原型制作，将设计想法转化为可讨论、可体验的方案，支持方案沟通与开发前验证。</dd></div>
+    </dl>    <a class="orb" href="#" data-to="2" aria-label="查看作品">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  </section>
+
+  <!-- 02 侧脸 -->
+  <section class="layer caption" data-show=".128,.132,.278,.313" data-scrim="1">
+    <span class="kicker">02 · 个人介绍</span>
+    <div class="intro">
+      <h2>Hi，我是<b>胡钰素</b><span>· Suki</span></h2>
+      <p class="role">UI/UX 与产品设计师 · 近 10 年设计经验</p>
+      <p class="lead">从需求到上线，独立负责产品设计。</p>
+      <p><strong>从业务梳理、交互流程到视觉落地，覆盖企业服务、金融、电商及大屏数据可视化等场景。</strong>搭建设计规范与组件体系，兼顾视觉表现、信息层级与多端一致；与产品、前端协作，推动方案还原上线。</p>
+      <p>兼任产品经理的经历，让我能设计思考从业务目标、解决用户痛点出发，解决应用功能问题，配合运营引导化设计。我也会用 AI辅助设计，制作可交互原型，动效设计，方案预想、自动化脚本做重复性问题等，可在开发前验证关键流程，尽早发现问题。</p>
+      <p class="edu">北京理工大学珠海学院 · 工艺美术设计 · 本科</p>
+    </div>
+  </section>
+
+  <!-- 03 作品 -->
+  <section class="layer cards" id="cards" aria-label="作品展示" data-show=".457,.461,.687,.709" data-dim=".72" inert>
+    <a class="card" href="#work-xiayu" data-work="3">
+      <img class="thumb" src="assets/works/covers-20261203/01-xiayu.jpg" alt="遐宇科技官网 封面" width="1600" height="1200" loading="lazy" decoding="async">
+      <span class="meta"><span class="dot"></span><b>遐宇科技官网</b><small>企业官网 · Web</small></span>
+    </a>
+    <a class="card" href="rituality/index.html#catalog" target="_blank" rel="noopener" data-external="1">
+      <img class="thumb" src="assets/works/covers-20261203/02-rituality.jpg" alt="rituality 护肤品采购网站首页" width="1600" height="1200" loading="lazy" decoding="async">
+      <span class="meta"><span class="dot"></span><b>rituality · 护肤品采购</b><small>多语言网站 · B2B 询价</small></span>
+    </a>
+    <a class="card" href="into-the-east/index.html" target="_blank" rel="noopener" data-external="1">
+      <img class="thumb" src="assets/works/covers-20261203/03-into-the-east.jpg" alt="己印官网首页的器物摄影与品牌导航" width="1600" height="1200" loading="lazy" decoding="async">
+      <span class="meta"><span class="dot"></span><b>己印 · INTO THE EAST</b><small>服装品牌官网 · 品牌视觉</small></span>
+    </a>
+    <a class="card" href="#work-ccb-accessibility" data-work="7">
+      <img class="thumb" src="assets/works/covers-20261203/04-ccb-accessibility.jpg" alt="建行 Web 与移动端无障碍设计案例封面" width="1600" height="1200" loading="lazy" decoding="async">
+      <span class="meta"><span class="dot"></span><b>建设银行 · 无障碍设计</b><small>Web / App · 适老化设计</small></span>
+    </a>
+    <a class="card" href="#work-zhiliao" data-work="0">
+      <img class="thumb" src="assets/works/covers-20261203/05-zhiliao.jpg" alt="知了企业 AI 知识库 封面" width="1600" height="1200" loading="lazy" decoding="async">
+      <span class="meta"><span class="dot"></span><b>知了企业 AI 知识库</b><small>AI 产品 · Web / 移动端</small></span>
+    </a>
+    <a class="card" href="#work-leliao" data-work="1">
+      <img class="thumb" src="assets/works/covers-20261203/06-leliao.jpg" alt="乐聊会话助手 封面" width="1600" height="1200" loading="lazy" decoding="async">
+      <span class="meta"><span class="dot"></span><b>乐聊 AI 会话助手</b><small>B 端 SaaS · PC / 移动端</small></span>
+    </a>
+    <a class="card" href="#work-ccb" data-work="6">
+      <img class="thumb" src="assets/works/covers-20261203/07-ccb-party.jpg" alt="中国建设银行 · 数字党建平台 可视化大屏设计封面" width="1600" height="1200" loading="lazy" decoding="async">
+      <span class="meta"><span class="dot"></span><b>建设银行 · 数字党建</b><small>B 端系统 · 可视化大屏</small></span>
+    </a>
+    <a class="card" href="#work-sanyuanli" data-work="8">
+      <img class="thumb" src="assets/works/covers-20261203/08-sanyuanli.jpg" alt="“青春无毒，未来无限”主视觉与三元里中学展厅全景" width="1600" height="1200" loading="lazy" decoding="async">
+      <span class="meta"><span class="dot"></span><b>三元里中学 · 禁毒宣传 KV</b><small>公益主视觉 · 校园展陈</small></span>
+    </a>
+    <a class="card" href="#work-visual" data-work="4">
+      <img class="thumb" src="assets/works/covers-20261203/09-visual.jpg" alt="品牌视觉设计 封面" width="1600" height="1200" loading="lazy" decoding="async">
+      <span class="meta"><span class="dot"></span><b>品牌视觉设计</b><small>LOGO · 品牌物料 · AI 辅助设计</small></span>
+    </a>
+    <a class="card" href="amazon-toolbox.html" target="_blank" rel="noopener" data-external="1">
+      <img class="thumb" src="assets/works/covers-20261203/10-amazon-toolbox.jpg" alt="亚马逊 AI 工具箱 封面" width="1600" height="1200" loading="lazy" decoding="async">
+      <span class="meta"><span class="dot"></span><b>亚马逊 AI 工具箱</b><small>AI 工具 · 可交互原型</small></span>
+    </a>
+    <a class="card" href="#work-lu" data-work="5">
+      <img class="thumb" src="assets/works/covers-20261203/11-lu.jpg" alt="精选鹿 社群电商平台 封面" width="1600" height="1200" loading="lazy" decoding="async">
+      <span class="meta"><span class="dot"></span><b>精选鹿 · 私域社群电商</b><small>社群电商 · 体验设计</small></span>
+    </a>
+    <a class="card" href="#work-aigc" data-work="2">
+      <img class="thumb" src="assets/works/covers-20261203/12-aigc.jpg" alt="AIGC 短片《来不及说的话》封面" width="1600" height="1200" loading="lazy" decoding="async">
+      <span class="meta"><span class="dot"></span><b>AIGC 短片《来不及说的话》</b><small>MV · AI 视频</small></span>
+    </a>
+  </section>
+
+  <!-- 04 工作与实践：6 段经历分两屏，随滚动切换 -->
+  <section class="layer career" data-show=".774,.79,.818,.83" data-dim="1">
+    <div class="career-reading">
+      <span class="kicker">04 · 工作与实践<em>01 / 02</em></span>
+      <article>
+        <time>2026.06 — 2026.10</time>
+        <h4><b>广州悦动游戏科技有限公司</b><i></i><span>UI 设计师</span></h4>
+        <p>负责公司系列轻量化产品的全流程 UI 设计，主导视觉风格制定、高复用界面组件资产管理、交互动效设计及研发交付走查，保障多产品线的视觉一致性与高频迭代效率。</p>
+      </article>
+      <article>
+        <time>2025.11 — 2026.06</time>
+        <h4><b>贵阳智慧城运集团</b><i></i><span>UI 设计师</span></h4>
+        <ul>
+          <li><b>多端产品架构：</b>主导车生活 App、黔畅通小程序的全链路设计，覆盖停车导航、车位查询、停车缴费及车后生活电商，梳理跨场景操作流程与界面体验。</li>
+          <li><b>企业数据可视化：</b>负责“数智城投”可视化大屏设计，组织集团经营目标、营收及子公司运营信息，支持管理层查看和比较关键数据。</li>
+          <li><b>商业化落地：</b>负责与支付宝合作的停车省钱卡推广物料及活动页设计，项目上线<b>核销率 35%</b>，相关成果获媒体报道。</li>
+        </ul>
+      </article>
+      <article>
+        <time>2023.10 — 2025.11</time>
+        <h4><b>贵州遐宇科技有限公司（企业微信服务商）</b><i></i><span>UI 设计兼产品经理</span></h4>
+        <ul>
+          <li><b>B端产品设计：</b>独立负责企业微信 AI 会话存档、AI 企业知识库、发票助手等 B 端 SaaS 及移动端产品的 UI/UX 设计，深度参与需求调研与产品方案梳理。</li>
+          <li><b>全流程体验落地：</b>完成公司核心项目的功能需求分析、信息架构、界面设计、设计评审与测试验收，重点解决管理端与员工端在多角色协同及高信息密度场景下的信息层级与交互效率问题。</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+  <section class="layer career" data-show=".83,.844,.874,.886" data-dim="1">
+    <span class="kicker">04 · 工作与实践<em>02 / 02</em></span>
+    <article>
+      <time>2022.07 — 2022.12</time>
+      <h4><b>广东云林信息工程技术</b><i></i><span>UI 设计师</span></h4>
+      <ul><li>带领设计团队完成<b>森林与海洋生态监测平台</b>的大屏与 App 设计，梳理监测数据层级，突出核心指标。</li><li>建立平台 <b>UI 组件规范</b>，协同前端完成设计交付与走查，保证多端界面及上线效果的一致性。</li></ul>
+    </article>
+    <article>
+      <time>2021.05 — 2022.07</time>
+      <h4><b>北京宇信科技集团（广州分公司）</b><i></i><span>UI 设计师</span></h4>
+      <ul><li>负责<b>建设银行</b> Web、App 与可视化大屏设计，覆盖需求沟通、设计调研、原型设计及上线交付。</li><li>主导<b>电子银行频道视觉升级</b>与 <b>App 投资理财板块</b>改版，优化信息层级、功能引导与视觉呈现。</li></ul>
+    </article>
+    <article>
+      <time>2017.07 — 2021.04</time>
+      <h4><b>广州奇点未来科技</b><i></i><span>UI 设计师</span></h4>
+      <ul><li>从 0 到 1 主导 <b>3C 电商与手机回收维修</b>产品设计，覆盖品牌视觉、用户界面与管理后台。</li><li>围绕二手交易的信任问题，设计<b>商品成色展示与质检报告</b>，并通过分步引导简化回收、维修流程。</li></ul>
+    </article>
+  </section>
+
+  <!-- 05 理念 -->
+  <section class="layer quote" data-show=".886,.902,.928,.946">
+    我相信 AI 应该<span class="pill">放大</span>设计师，而不是取代设计师。<br>人始终站在中心，重活交给机器。
+  </section>
+
+  <!-- 05 联系 -->
+  <!-- 作品详情：点卡片后在页面内打开，长图上下滚动查看 -->
+  <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="vTitle" hidden>
+    <div class="v-bar">
+      <nav class="v-nav" aria-label="切换作品">
+        <button type="button" id="vPrev"><span>‹ 上一页</span><strong></strong></button>
+        <button type="button" class="v-home" id="vHome" aria-label="返回主页" title="返回主页"><img src="assets/home.png" alt=""></button>
+        <button type="button" id="vNext"><span>下一页 ›</span><strong></strong></button>
+      </nav>
+      <button class="v-close" id="vClose" aria-label="关闭">×</button>
+    </div>
+    <div class="v-body" id="vBody"></div>
+  </div>
+
+  <section class="layer contact" data-show=".948,.978,2,2">
+    <h3>期待与你<i>共事</i></h3>
+    <div class="rows">
+      <a class="row" href="tel:18620076095"><small>手机 / 微信</small><b>186 2007 6095</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+      <button class="row" type="button" id="qrOpen"><small>微信</small><b>540815945</b>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2v2"/></svg></button>
+    </div>
+    <div class="actions" style="grid-template-columns: 1fr">
+      <button class="btn primary" type="button" id="qrOpen2">扫码添加微信</button>
+    </div>
+  </section>
+
+  <!-- 微信二维码：点联系区「微信」那一行弹出 -->
+  <div class="qr" id="qr" role="dialog" aria-modal="true" aria-label="微信二维码" hidden>
+    <div class="qr-card">
+      <button class="qr-close" id="qrClose" type="button" aria-label="关闭">×</button>
+      <img src="assets/wechat-qr.jpg" alt="微信二维码：扫码添加胡钰素为好友">
+      <p>微信号：540815945</p>
+    </div>
+  </div>
+
+  <div class="progress" id="progress"></div>
+  <div class="scroll-hint" id="hint"><span>请鼠标滚轮向下滑动查看</span><i></i></div>
+
+<script>
+(() => {
+  /* ======================= 参数 ======================= */
+  const EASE = 0.07;           // 滚动缓动，越小越慢越顺
+  const BRUSH_RADIUS = 7;      // 首屏涂抹笔刷半径，占画面宽度 %
+  const BRUSH_FOLLOW = 0.28;   // 笔刷跟随鼠标的速度，越小越拖
+  const TRAIL_HOLD = 1.2;      // 涂抹痕迹保持清晰的秒数
+  const TRAIL_FADE = 2.4;      // 之后慢慢褪回原图的秒数
+  const VW = 16, VH = 9;       // 素材比例
+  const FACE = [0.5, 0.42];    // 首屏蜕变从脸部中心扩散
+  const PALM = [0.40, 0.50];   // 作品卡片底边对准的画面高度（掌心上方），横向整排居中
+
+  // 场景锚点（滚动进度），供导航与进度条跳转
+  const SCENES = [
+    { name: '序', p: 0 },
+    { name: '个人介绍', p: 0.252 },
+    { name: '作品', p: 0.64 },
+    { name: '经历', p: 0.804 },
+    { name: '理念', p: 0.915 },
+    { name: '联系', p: 1 },
+  ];
+
+  // 滚动进度 → 视频时间（秒）。视频：0–5 正脸转侧脸，5–10 下滑到肩与手，
+  // 10–15 手臂伸出掌心向上，15.1–16.5 推进掌心光芒并溶入隧道，16.5–20.4 隧道，20.4–22.1 黑场
+  const TIMELINE = [
+    [0.000, 0.0],
+    [0.054, 0.0],   // 首屏：蜕变完成前视频不动
+    [0.217, 5.0],
+    [0.287, 5.4],   // 侧脸停留，读字幕
+    [0.409, 10.0],
+    [0.457, 13.8],  // 手到位后再出卡片
+    [0.696, 14.0],  // 掌心停留，供卡片展开和浏览作品
+    [0.709, 15.0],
+    [0.765, 16.7],  // 推进掌心光芒 → 隧道
+    [0.809, 18.4],
+    [0.925, 18.8],  // 隧道长停留：先读工作经历，再读理念
+    [0.957, 20.6],
+    [1.000, 22.1],
+  ];
+
+  // 首屏人物轮廓（画面归一化坐标），光圈只在人物上触发
+  const PERSON = [
+    [0.36,0.00],[0.64,0.00],[0.68,0.30],[0.70,0.74],[0.82,0.84],[0.86,1.00],
+    [0.17,1.00],[0.20,0.84],[0.32,0.74],[0.33,0.30]
+  ];
+
+  /* ======================= 工具 ======================= */
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = t => t * t * (3 - 2 * t);
+  const ramp = (t, a, b) => clamp01((t - a) / (b - a));
+
+  const stage = document.getElementById('stage');
+  const previewVideo = document.getElementById('journey-preview');
+  const fullVideo = document.getElementById('journey');
+  let video = previewVideo;
+  const human = document.getElementById('human');
+  const reveal = document.getElementById('reveal'), rctx = reveal.getContext('2d');
+  const dust = document.getElementById('dust'), dctx = dust.getContext('2d');
+  const scrim = document.getElementById('scrim');
+  const dim = document.getElementById('dim');
+  const hint = document.getElementById('hint');
+  const cards = document.getElementById('cards');
+
+  // 光圈里透出的数据流形态（K1）
+  const dataImg = new Image();
+  dataImg.fetchPriority = 'low';
+  dataImg.src = 'assets/hero-data.jpg';
+
+  let vw = 0, vh = 0, dpr = 1, dustDpr = 1, maxScroll = 1;
+  let box = { x: 0, y: 0, w: 1, h: 1 };
+  let p = 0, sp = 0, lastSp = 0;
+
+  function resize() {
+    vw = innerWidth; vh = innerHeight;
+    // 像素比封顶 1.5：Retina 上再高只会让全屏画布重绘成本翻倍，肉眼几乎看不出差别
+    dpr = Math.min(devicePixelRatio || 1, 1.5);
+    dustDpr = Math.min(devicePixelRatio || 1, 1.25);
+    const s = Math.max(vw / VW, vh / VH);
+    box = { w: VW * s, h: VH * s };
+    box.x = (vw - box.w) / 2; box.y = (vh - box.h) / 2;
+    Object.assign(stage.style, { left: box.x + 'px', top: box.y + 'px', width: box.w + 'px', height: box.h + 'px' });
+    reveal.width = Math.round(box.w * dpr); reveal.height = Math.round(box.h * dpr);
+    dust.width = Math.round(vw * dustDpr); dust.height = Math.round(vh * dustDpr);
+    maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+    seedDust();
+    moveIndicator();
+  }
+
+  /* ======================= 滚动驱动的视频 ======================= */
+  // 先用轻量视频响应滚动，高清稿就绪后在当前进度接上。
+  let videoReady = false;
+  previewVideo.addEventListener('loadeddata', () => {
+    if (video === previewVideo) videoReady = true;
+  }, { once: true });
+  fullVideo.addEventListener('loadeddata', () => {
+    const target = Math.min(timeAt(sp), fullVideo.duration - 0.05);
+    if (target > 1 / 40) {
+      fullVideo.addEventListener('seeked', showFullVideo, { once: true });
+      fullVideo.currentTime = target;
+    } else {
+      showFullVideo();
+    }
+  }, { once: true });
+
+  function showFullVideo() {
+    video = fullVideo;
+    videoReady = true;
+    fullVideo.classList.add('ready');
+    const previewSrc = previewVideo.src;
+    previewVideo.removeAttribute('src');
+    previewVideo.load();
+    previewVideo.remove();
+    if (previewSrc.startsWith('blob:')) URL.revokeObjectURL(previewSrc);
+  }
+
+  async function loadClip(element, src, priority) {
+    element.preload = 'auto';
+    if (location.protocol !== 'file:') {
+      try {
+        // WorkBuddy 的静态服务器不提供 Range，完整读取后可在本地定位任意帧。
+        const response = await fetch(src, { priority });
+        if (!response.ok) throw new Error('视频加载失败');
+        element.src = URL.createObjectURL(await response.blob());
+        return;
+      } catch {
+        // 下载失败时让浏览器尝试直接加载媒体。
+      }
+    }
+    element.src = src;
+  }
+
+  async function loadJourney() {
+    const src = innerWidth > 2200 ? 'assets/journey-1080-v2.mp4' : 'assets/journey-720-v2.mp4';
+    await loadClip(previewVideo, 'assets/journey-preview.mp4', 'high');
+    await loadClip(fullVideo, src, 'low');
+  }
+
+  function timeAt(t) {
+    let i = 0;
+    while (i < TIMELINE.length - 2 && t > TIMELINE[i + 1][0]) i++;
+    const [p0, t0] = TIMELINE[i], [p1, t1] = TIMELINE[i + 1];
+    return lerp(t0, t1, clamp01((t - p0) / (p1 - p0)));
+  }
+
+  let seekAt = 0;
+  function updateVideo(t) {
+    if (!videoReady) return;
+    const wantTime = Math.min(timeAt(t), (video.duration || 22.25) - 0.05);
+    const now = performance.now();
+    // 限流到约 30fps 再定位，避免每帧都触发解码器 seek（滚动卡顿的主要来源之一）
+    if (!video.seeking && now - seekAt > 32 && Math.abs(video.currentTime - wantTime) > 1 / 40) {
+      seekAt = now;
+      video.currentTime = wantTime;
+    }
+  }
+
+  /* ======================= 首屏：涂抹显影 + 蜕变 ======================= */
+  let pointer = null, smearing = false;
+  const brush = { x: 0, y: 0 };   // 笔刷位置（画面归一化坐标）
+  let trail = [];                 // 涂抹痕迹：{ x, y, t }，按时间褪去
+  let lastDot = { x: 0, y: 0 };   // 最近一次落下的痕迹点
+  const setPointer = e => { pointer = { x: e.clientX, y: e.clientY }; };
+  addEventListener('pointermove', setPointer, { passive: true });
+  addEventListener('pointerdown', setPointer, { passive: true });
+  addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') pointer = null; });
+  document.addEventListener('pointerleave', () => { pointer = null; });
+  addEventListener('blur', () => { pointer = null; });
+
+  function inPerson(x, y) {
+    let hit = false;
+    for (let i = 0, j = PERSON.length - 1; i < PERSON.length; j = i++) {
+      const [xi, yi] = PERSON[i], [xj, yj] = PERSON[j];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) hit = !hit;
+    }
+    return hit;
+  }
+
+  function updateHover() {
+    let now = false, nx = 0, ny = 0;
+    if (pointer && sp < 0.019) {
+      const el = document.elementFromPoint(pointer.x, pointer.y);
+      if (!el || !el.closest('a, nav, .layer.live, form')) {
+        nx = (pointer.x - box.x) / box.w; ny = (pointer.y - box.y) / box.h;
+        now = nx >= 0 && nx <= 1 && ny >= 0 && ny <= 1;
+      }
+    }
+    const t = performance.now() / 1000;
+    if (now) {
+      if (!smearing) { brush.x = nx; brush.y = ny; lastDot = { x: nx, y: ny }; trail.push({ x: nx, y: ny, t }); }
+      brush.x += (nx - brush.x) * BRUSH_FOLLOW; brush.y += (ny - brush.y) * BRUSH_FOLLOW;
+      // 从上一个落点量距离，每隔固定间距落一个点：慢慢划和快速划都是连续的一条
+      const step = BRUSH_RADIUS / 100 * 0.3;
+      for (;;) {
+        const dx = (brush.x - lastDot.x) * VW / VH, dy = brush.y - lastDot.y, d = Math.hypot(dx, dy);
+        if (d < step) break;
+        lastDot = { x: lastDot.x + (brush.x - lastDot.x) * step / d, y: lastDot.y + (brush.y - lastDot.y) * step / d };
+        trail.push({ x: lastDot.x, y: lastDot.y, t });
+      }
+    }
+    if (now !== smearing) document.body.style.cursor = now ? 'crosshair' : '';
+    smearing = now;
+    const life = TRAIL_HOLD + TRAIL_FADE;
+    if (trail.length && t - trail[0].t > life) trail = trail.filter(d => t - d.t < life);
+    if (trail.length > 900) trail = trail.slice(-900);
+  }
+
+  function softDot(c, x, y, rad, hard) {
+    const g = c.createRadialGradient(x, y, 0, x, y, rad);
+    g.addColorStop(0, '#000'); g.addColorStop(hard, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, rad, 0, Math.PI * 2); c.fill();
+  }
+
+  function drawHero(t) {
+    // 0.019–0.043：数据流从脸部向外扩散；0.043–0.056：首屏层淡出，交给视频
+    const mix = smooth(ramp(t, 0.019, 0.043));
+    const fade = 1 - ramp(t, 0.043, 0.056);
+    human.style.opacity = videoReady ? fade : 1;
+    reveal.style.opacity = videoReady ? fade : 1;
+    if (fade <= 0 && videoReady) return;
+
+    const W = reveal.width, H = reveal.height;
+    rctx.globalCompositeOperation = 'source-over';
+    rctx.clearRect(0, 0, W, H);
+    if (!dataImg.naturalWidth || (!trail.length && !smearing && mix < 0.001)) return;
+
+    // 涂抹痕迹：先保持清晰，再随时间淡出；笔刷正下方始终显影
+    const now = performance.now() / 1000, rad = BRUSH_RADIUS / 100 * W;
+    for (const d of trail) {
+      const a = 1 - clamp01((now - d.t - TRAIL_HOLD) / TRAIL_FADE);
+      if (a <= 0.01) continue;
+      rctx.globalAlpha = a * a * 0.85;
+      softDot(rctx, d.x * W, d.y * H, rad, 0.35);
+    }
+    rctx.globalAlpha = 1;
+    if (smearing) softDot(rctx, brush.x * W, brush.y * H, rad, 0.35);
+    const R = Math.hypot(W, H) * 1.2 * mix;
+    if (mix > 0.001) softDot(rctx, FACE[0] * W, FACE[1] * H, R, 0.55);
+    rctx.globalCompositeOperation = 'source-in';
+    rctx.drawImage(dataImg, 0, 0, W, H);
+    rctx.globalCompositeOperation = 'source-over';
+
+    if (mix > 0.001 && mix < 0.999) {          // 扩散边缘的冷光
+      rctx.globalCompositeOperation = 'screen';
+      rctx.strokeStyle = `rgba(130, 210, 255, ${0.55 * (1 - mix)})`;
+      rctx.lineWidth = 3 * dpr;
+      rctx.shadowColor = 'rgba(90, 180, 255, .9)'; rctx.shadowBlur = 24 * dpr;
+      rctx.beginPath(); rctx.arc(FACE[0] * W, FACE[1] * H, R * 0.78, 0, Math.PI * 2); rctx.stroke();
+      rctx.shadowBlur = 0;
+    }
+  }
+
+  /* ======================= 光尘粒子 ======================= */
+  let motes = [];
+  // 预渲染两枚光点贴图，代替每帧给每个粒子设 shadowBlur（后者是滚动卡顿的主因）
+  function makeMote(rgb) {
+    const s = 64, c = document.createElement('canvas');
+    c.width = c.height = s;
+    const x = c.getContext('2d');
+    const g = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    g.addColorStop(0, `rgba(${rgb},1)`);
+    g.addColorStop(0.25, `rgba(${rgb},.75)`);
+    g.addColorStop(0.55, `rgba(${rgb},.28)`);
+    g.addColorStop(1, `rgba(${rgb},0)`);
+    x.fillStyle = g; x.fillRect(0, 0, s, s);
+    return c;
+  }
+  const moteCool = makeMote('140,210,255'), moteWarm = makeMote('255,180,110');
+
+  function seedDust() {
+    const n = Math.round(Math.min(150, vw * vh / 11000));
+    motes = Array.from({ length: n }, () => ({
+      x: Math.random() * vw, y: Math.random() * vh,
+      z: 0.3 + Math.random() * 0.7, r: 0.8 + Math.random() * 1.9,
+      tw: Math.random() * Math.PI * 2,
+      warm: !(Math.random() < 0.82),
+    }));
+  }
+
+  function drawDust(t, vel) {
+    const amt = 0.45 + 0.5 * clamp01((t - 0.40) / 0.09);
+    dctx.setTransform(dustDpr, 0, 0, dustDpr, 0, 0);
+    dctx.clearRect(0, 0, vw, vh);
+    dctx.globalCompositeOperation = 'lighter';
+    for (const m of motes) {
+      m.y -= (0.12 + vel * 900) * m.z;
+      m.x += Math.sin(m.tw * 0.5) * 0.08 * m.z;
+      m.tw += 0.02;
+      if (m.y < -10) { m.y = vh + 10; m.x = Math.random() * vw; }
+      if (m.y > vh + 10) { m.y = -10; m.x = Math.random() * vw; }
+      const a = Math.min(1, amt * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(m.tw))) * m.z);
+      if (a < 0.02) continue;
+      const d = m.r * m.z * 7;
+      dctx.globalAlpha = a;
+      dctx.drawImage(m.warm ? moteWarm : moteCool, m.x - d / 2, m.y - d / 2, d, d);
+    }
+    dctx.globalAlpha = 1;
+    dctx.globalCompositeOperation = 'source-over';
+  }
+
+  /* ======================= 文字层 ======================= */
+  const layers = [...document.querySelectorAll('.layer')].map(el => ({
+    el, r: el.dataset.show.split(',').map(Number), scrim: !!el.dataset.scrim, dim: el.dataset.dim ? Math.min(1, Number(el.dataset.dim) || 1) : 0, last: '', v: 0
+  }));
+
+  function updateLayers(t) {
+    let scrimV = 0, dimV = 0;
+    for (const L of layers) {
+      const [a, b, c, d] = L.r;
+      const vin = b <= a ? 1 : clamp01((t - a) / (b - a));
+      const vout = d <= c ? 1 : 1 - clamp01((t - c) / (d - c));
+      const v = smooth(Math.min(vin, vout));
+      if (L.el === cards) {
+        if (v > 0 && L.v === 0) dealCards();
+        L.v = v;
+      }
+      if (L.scrim) scrimV = Math.max(scrimV, v);
+      if (L.dim) dimV = Math.max(dimV, v * L.dim);
+      const blur = (1 - v) * 10;
+      const y = (1 - v) * (t > c ? -24 : 24);
+      const s = `${v.toFixed(3)}|${blur.toFixed(1)}|${y.toFixed(1)}`;
+      if (s === L.last) continue;
+      L.last = s;
+      L.el.style.opacity = v;
+      // 去掉每帧的 filter:blur —— 大段文字做高斯模糊非常吃 GPU，改用位移+透明已足够
+      if (L.el === cards) cards.inert = v <= 0.6;
+      else L.el.style.transform = `translateY(${y}px)`;
+      L.el.classList.toggle('live', v > 0.6);
+    }
+    scrim.style.opacity = scrimV.toFixed(3);
+    dim.style.opacity = dimV.toFixed(3);
+    updateIntro(t);
+  }
+
+  // 个人介绍：随滚动从上到下逐行浮现，往回滚则逆序收起
+  const INTRO_START = 0.13, INTRO_STEP = 0.012, INTRO_DUR = 0.022;   // 侧脸刚转过来时出第一行
+  const introEls = [...document.querySelectorAll('.caption .kicker, .intro > *')].map(el => ({ el, last: '' }));
+  function updateIntro(t) {
+    introEls.forEach((c, i) => {
+      const a = INTRO_START + i * INTRO_STEP;
+      const v = reduce ? 1 : smooth(ramp(t, a, a + INTRO_DUR));
+      const s = v.toFixed(3);
+      if (s === c.last) return;
+      c.last = s;
+      c.el.style.opacity = v;
+      c.el.style.transform = v < 1 ? `translateY(${((1 - v) * 14).toFixed(1)}px)` : '';
+    });
+  }
+
+  function dealCards() {
+    for (const animation of cards.getAnimations({ subtree: true })) {
+      if (animation.id === 'deal-card') animation.cancel();
+    }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const top = cards.scrollTop;
+    const bottom = top + cards.clientHeight;
+    const originX = cards.clientWidth / 2;
+    const originY = top + cards.clientHeight * 0.58;
+    const visible = [...cards.children].filter(card =>
+      card.offsetTop < bottom && card.offsetTop + card.offsetHeight > top);
+
+    visible.forEach((card, i) => {
+      const dx = originX - (card.offsetLeft + card.offsetWidth / 2);
+      const dy = originY - (card.offsetTop + card.offsetHeight / 2);
+      const side = Math.abs(dx) < 2 ? (i % 2 ? 1 : -1) : -Math.sign(dx);
+      const angle = side * (19 + i % 3 * 4);
+      card.animate([
+        { opacity: 0, visibility: 'hidden', transform: `translate(${dx * .82}px, ${dy * .76}px) perspective(800px) rotateZ(${angle}deg) rotateY(${side * 28}deg) scale(.72)` },
+        { opacity: 1, visibility: 'visible', transform: 'translate(0, 0) perspective(800px) rotateZ(0deg) rotateY(0deg) scale(1)' }
+      ], { id: 'deal-card', duration: 840, delay: i * 56, easing: 'cubic-bezier(.21,.72,.24,1)', fill: 'backwards' });
+    });
+  }
+
+  function placeCards() {
+    const nav = document.querySelector('.nav');
+    const minTop = nav.offsetTop + nav.offsetHeight + 24;
+    cards.style.setProperty('--cards-room', (vh - minTop - 16) + 'px');
+    const palmY = box.y + PALM[1] * box.h;
+    cards.style.top = Math.max(minTop, palmY - cards.offsetHeight) + 'px';
+  }
+
+  /* ======================= 导航与进度 ======================= */
+  const links = [...document.querySelectorAll('#links a')];
+  const indicator = document.getElementById('indicator');
+  const progress = document.getElementById('progress');
+  const dots = SCENES.map((s, i) => {
+    const a = document.createElement('a');
+    a.href = '#'; a.dataset.to = i;
+    a.textContent = String(i + 1).padStart(2, '0') + ' ' + s.name;
+    progress.appendChild(a);
+    return a;
+  });
+  const NAV_SCENE = [0, 2, 3, 4, 5];   // 导航：首页 / 作品 / 经验 / 理念 / 联系
+  let active = -1;
+
+  /* ======================= 作品详情 ======================= */
+  const WORKS = [
+    {
+      "id": "zhiliao",
+      "title": "知了企业 AI 知识库",
+      "year": "",
+      "cat": "AI 产品 · Web / 移动端",
+      "desc": "企业私有 AI 知识库：上传文档后员工直接提问，AI 从内部资料里找答案。",
+      "imgs": [["zhiliao-1-0.jpg", 2200, 768],
+        ["zhiliao-1-768.jpg", 2200, 1536],
+        ["zhiliao-1-2304.jpg", 2200, 1536],
+        ["zhiliao-1-3840.jpg", 2200, 1160],
+        ["zhiliao-2-0.jpg", 2200, 1536],
+        ["zhiliao-2-1536.jpg", 2200, 1536],
+        ["zhiliao-2-3072.jpg", 2200, 1536],
+        ["zhiliao-2-4608.jpg", 2200, 392],
+        ["zhiliao-3-0.jpg", 2200, 1536],
+        ["zhiliao-3-1536.jpg", 2200, 1536],
+        ["zhiliao-3-3072.jpg", 2200, 1536],
+        ["zhiliao-3-4608.jpg", 2200, 392],
+        ["zhiliao-4-0.jpg", 2200, 1536],
+        ["zhiliao-4-1536.jpg", 2200, 167]]
+    },
+    {
+      "id": "leliao",
+      "title": "乐聊AI会话助手（PC/移动端）",
+      "year": "",
+      "cat": "B 端 SaaS · 合规管理",
+      "desc": "基于企业微信的会话存档与合规管理系统，包含数据看板、风险预警和 AI 质检。",
+      "pdf": "leliao-original.pdf",
+      "imgs": [
+        ["leliao-pdf-page1-00000-optimized.webp", 3840, 1920, false],
+        ["leliao-pdf-page1-01920-optimized.webp", 3840, 1920, false],
+        ["leliao-pdf-page1-03840-optimized.webp", 3840, 1920, false],
+        ["leliao-pdf-page1-05760-optimized.webp", 3840, 1920, false],
+        ["leliao-pdf-page1-07680-optimized.webp", 3840, 1920, false],
+        ["leliao-pdf-page1-09600-optimized.webp", 3840, 1920, false],
+        ["leliao-pdf-page1-11520-optimized.webp", 3840, 1920, false],
+        ["leliao-pdf-page1-13440-optimized.webp", 3840, 1920, false],
+        ["leliao-pdf-page1-15360-optimized.webp", 3840, 1920, false],
+        ["leliao-pdf-page1-17280-optimized.webp", 3840, 1920, false],
+        ["leliao-pdf-page1-19200-optimized.webp", 3840, 1920, false],
+        ["leliao-pdf-page1-21120-optimized.webp", 3840, 1920, false],
+        ["leliao-pdf-page1-23040-optimized.webp", 3840, 1920, false],
+        ["leliao-pdf-page1-24960-optimized.webp", 3840, 1920, false],
+        ["leliao-pdf-page1-26880-optimized.webp", 3840, 1920, false],
+        ["leliao-pdf-page1-28800-optimized.webp", 3840, 1920, false],
+        ["leliao-pdf-page1-30720-optimized.webp", 3840, 1920, false],
+        ["leliao-pdf-page1-32640-optimized.webp", 3840, 1920, false],
+        ["leliao-pdf-page1-34560-optimized.webp", 3840, 1920, false],
+        ["leliao-pdf-page1-36480-optimized.webp", 3840, 1920, false],
+        ["leliao-pdf-page1-38400-optimized.webp", 3840, 1920, false],
+        ["leliao-pdf-page1-40320-optimized.webp", 3840, 1920, false],
+        ["leliao-pdf-page1-42240-optimized.webp", 3840, 1920, false],
+        ["leliao-pdf-page1-44160-optimized.webp", 3840, 1920, false],
+        ["leliao-pdf-page1-46080-optimized.webp", 3840, 1920, false],
+        ["leliao-pdf-page1-48000-optimized.webp", 3840, 1920, false],
+        ["leliao-pdf-page1-49920-optimized.webp", 3840, 408, false]
+      ]
+    },
+    {
+      "id": "aigc",
+      "title": "AIGC 作品《来不及说的话》MV",
+      "year": "",
+      "cat": "AI 视频 · 叙事短片",
+      "desc": "用 AI 生成画面与镜头完成的一部叙事短片，时长约 1 分 12 秒。",
+      "video": "aigc-film.mp4",
+      "poster": "aigc-poster.jpg",
+      "imgs": []
+    },
+    {
+      "id": "xiayu",
+      "title": "遐宇科技官网",
+      "year": "",
+      "cat": "企业官网 · Web",
+      "desc": "遐宇科技企业官网设计，展示官网首页、企业微信高级功能与知了企业 AI 知识库三个页面。",
+      "imgs": [
+        ["xiayu-20261130-home-4k-0-optimized.webp", 3840, 1536, false],
+        ["xiayu-20261130-home-4k-1536-optimized.webp", 3840, 1536, false],
+        ["xiayu-20261130-home-4k-3072-optimized.webp", 3840, 1536, false],
+        ["xiayu-20261130-home-4k-4608-optimized.webp", 3840, 1536, false],
+        ["xiayu-20261130-home-4k-6144-optimized.webp", 3840, 1536, false],
+        ["xiayu-20261130-home-4k-7680-optimized.webp", 3840, 1536, false],
+        ["xiayu-20261130-home-4k-9216-optimized.webp", 3840, 1536, false],
+        ["xiayu-20261130-home-4k-10752-optimized.webp", 3840, 448, false],
+        ["xiayu-20261130-advanced-4k-0-optimized.webp", 3840, 1536, true],
+        ["xiayu-20261130-advanced-4k-1536-optimized.webp", 3840, 1536, false],
+        ["xiayu-20261130-advanced-4k-3072-optimized.webp", 3840, 1536, false],
+        ["xiayu-20261130-advanced-4k-4608-optimized.webp", 3840, 1536, false],
+        ["xiayu-20261130-advanced-4k-6144-optimized.webp", 3840, 1536, false],
+        ["xiayu-20261130-advanced-4k-7680-optimized.webp", 3840, 1536, false],
+        ["xiayu-20261130-advanced-4k-9216-optimized.webp", 3840, 1536, false],
+        ["xiayu-20261130-advanced-4k-10752-optimized.webp", 3840, 1188, false],
+        ["xiayu-20261130-knowledge-4k-0-optimized.webp", 3840, 1536, true],
+        ["xiayu-20261130-knowledge-4k-1536-optimized.webp", 3840, 1536, false],
+        ["xiayu-20261130-knowledge-4k-3072-optimized.webp", 3840, 1536, false],
+        ["xiayu-20261130-knowledge-4k-4608-optimized.webp", 3840, 1536, false],
+        ["xiayu-20261130-knowledge-4k-6144-optimized.webp", 3840, 1536, false],
+        ["xiayu-20261130-knowledge-4k-7680-optimized.webp", 3840, 1536, false],
+        ["xiayu-20261130-knowledge-4k-9216-optimized.webp", 3840, 364, false]
+      ]
+    },
+    {
+      "id": "visual",
+      "title": "品牌视觉设计",
+      "year": "",
+      "cat": "品牌 VI · AI 生成",
+      "desc": "LOGO 与品牌视觉识别系统，以及用 AI 生成的 IP 形象与延展物料。",
+      "imgs": [["brand-case-1-1.jpg", 1600, 901],
+        ["brand-case-1-2.jpg", 1600, 901],
+        ["brand-case-3-1.jpg", 1600, 901],
+        ["brand-case-3-2.jpg", 1600, 901],
+        ["brand-case-3-3.jpg", 1600, 901],
+        ["brand-case-3-4.jpg", 1600, 901],
+        ["brand-case-3-5.jpg", 1600, 901],
+        ["brand-case-0-1.jpg", 1600, 901],
+        ["brand-case-0-2.jpg", 1600, 901],
+        ["brand-case-0-3.jpg", 1600, 901],
+        ["brand-case-2-1.jpg", 1600, 901],
+        ["brand-case-2-2.jpg", 1600, 901],
+        ["brand-case-2-3.jpg", 1600, 901],
+        ["brand-case-2-4.jpg", 1600, 901],
+        ["visual-1-0.jpg", 1400, 768],
+        ["visual-1-768.jpg", 1400, 1536],
+        ["visual-1-2304.jpg", 1400, 1536],
+        ["visual-1-3840.jpg", 1400, 1160],
+        ["visual-2-0.jpg", 1400, 1536],
+        ["visual-2-1536.jpg", 1400, 1536],
+        ["visual-2-3072.jpg", 1400, 1536],
+        ["visual-2-4608.jpg", 1400, 392],
+        ["visual-3-final.jpg", 1400, 1440]]
+    },
+    {
+      "id": "lu",
+      "title": "精选鹿 · 私域社群电商平台",
+      "year": "",
+      "cat": "社群电商 · 体验设计",
+      "desc": "私域社群电商平台，从社群里的好推荐到清晰连贯的购物体验。独立负责 48+ 页面设计，覆盖核心交易全链路。",
+      "imgs": [["lu-4k-0.webp", 1100, 2600],
+        ["lu-4k-2600.webp", 1100, 2600],
+        ["lu-4k-5200.webp", 1100, 2600],
+        ["lu-4k-7800.webp", 1100, 2600],
+        ["lu-4k-10400.webp", 1100, 2600],
+        ["lu-4k-13000.webp", 1100, 2600],
+        ["lu-4k-15600.webp", 1100, 1855]]
+    },
+    {
+      "id": "ccb",
+      "title": "中国建设银行 · 数字党建平台",
+      "year": "",
+      "cat": "B 端系统 · 数据可视化大屏",
+      "desc": "面向中国建设银行广东省分行各级党委，通过地图、趋势图和组织指标查看各分支行的党建工作。本案例展示业务框架、视觉规范与大屏界面。",
+      "imgs": [
+        ["ccb-party-0000.jpg", 2400, 1920],
+        ["ccb-party-0480.jpg", 2400, 1920],
+        ["ccb-party-0960.jpg", 2400, 1920],
+        ["ccb-party-1440.jpg", 2400, 1920],
+        ["ccb-party-1920.jpg", 2400, 1920],
+        ["ccb-party-2400.jpg", 2400, 1920],
+        ["ccb-party-2880.jpg", 2400, 1920],
+        ["ccb-party-3360.jpg", 2400, 1920],
+        ["ccb-party-3840.jpg", 2400, 1920],
+        ["ccb-party-4320.jpg", 2400, 1920],
+        ["ccb-party-4800.jpg", 2400, 1920],
+        ["ccb-party-5280.jpg", 2400, 1920],
+        ["ccb-party-5760.jpg", 2400, 780]
+      ]
+    },
+    {
+      "id": "ccb-accessibility",
+      "title": "中国建设银行 · 无障碍设计",
+      "year": "",
+      "cat": "Web / App · 无障碍与适老化设计",
+      "desc": "围绕视障、听障、运动障碍、读写障碍及老年用户的使用需求，设计 Web 与移动端无障碍辅助功能。案例包含无障碍导航、读屏与大字模式、适老化界面，以及关键操作确认。",
+      "pdf": "ccb-accessibility-original.pdf",
+      "imgs": [
+        [
+          "ccb-accessibility-0000-optimized.webp",
+          3840,
+          1920
+        ],
+        [
+          "ccb-accessibility-0300-optimized.webp",
+          3840,
+          1920
+        ],
+        [
+          "ccb-accessibility-0600-optimized.webp",
+          3840,
+          1920
+        ],
+        [
+          "ccb-accessibility-0900-optimized.webp",
+          3840,
+          1920
+        ],
+        [
+          "ccb-accessibility-1200-optimized.webp",
+          3840,
+          1920
+        ],
+        [
+          "ccb-accessibility-1500-optimized.webp",
+          3840,
+          1920
+        ],
+        [
+          "ccb-accessibility-1800-optimized.webp",
+          3840,
+          1920
+        ],
+        [
+          "ccb-accessibility-2100-optimized.webp",
+          3840,
+          1920
+        ],
+        [
+          "ccb-accessibility-2400-optimized.webp",
+          3840,
+          1920
+        ],
+        [
+          "ccb-accessibility-2700-optimized.webp",
+          3840,
+          1920
+        ],
+        [
+          "ccb-accessibility-3000-optimized.webp",
+          3840,
+          1920
+        ],
+        [
+          "ccb-accessibility-3300-optimized.webp",
+          3840,
+          1920
+        ],
+        [
+          "ccb-accessibility-3600-optimized.webp",
+          3840,
+          1920
+        ],
+        [
+          "ccb-accessibility-3900-optimized.webp",
+          3840,
+          1920
+        ],
+        [
+          "ccb-accessibility-4200-optimized.webp",
+          3840,
+          1920
+        ],
+        [
+          "ccb-accessibility-4500-optimized.webp",
+          3840,
+          1920
+        ],
+        [
+          "ccb-accessibility-4800-optimized.webp",
+          3840,
+          1920
+        ],
+        [
+          "ccb-accessibility-5100-optimized.webp",
+          3840,
+          1920
+        ],
+        [
+          "ccb-accessibility-5400-optimized.webp",
+          3840,
+          1920
+        ],
+        [
+          "ccb-accessibility-5700-optimized.webp",
+          3840,
+          1920
+        ],
+        [
+          "ccb-accessibility-6000-optimized.webp",
+          3840,
+          1920
+        ],
+        [
+          "ccb-accessibility-6300-optimized.webp",
+          3840,
+          1920
+        ],
+        [
+          "ccb-accessibility-6600-optimized.webp",
+          3840,
+          1920
+        ],
+        [
+          "ccb-accessibility-6900-optimized.webp",
+          3840,
+          1920
+        ],
+        [
+          "ccb-accessibility-7200-optimized.webp",
+          3840,
+          743
+        ]
+      ]
+    },
+    {
+      "id": "sanyuanli",
+      "title": "三元里中学 · 校园禁毒宣传 KV",
+      "year": "",
+      "cat": "公益主视觉 · 校园展陈",
+      "desc": "围绕“青春无毒，未来无限”，用时间轴讲述广州禁毒历史，用情境漫画呈现学生日常遇到的问题，并将主题延伸到校园长廊与书吧门柱。",
+      "imgs": [["sanyuanli-campus-kv-optimized.webp", 1920, 6204]]
+    }
+  ];
+  const viewer = document.getElementById('viewer'), vBody = document.getElementById('vBody');
+  vBody.addEventListener('error', event => {
+    if (event.target instanceof HTMLImageElement) event.target.remove();
+  }, true);
+  const viewerBar = viewer.querySelector('.v-bar');
+  new ResizeObserver(() => {
+    if (!viewer.hidden) viewer.style.setProperty('--bar-height', viewerBar.offsetHeight + 'px');
+  }).observe(viewerBar);
+  let lastFocus = null;
+  let closeTimer;
+  let sceneFrame;
+
+  const workOrder = Array.from(cards.querySelectorAll('[data-work]'), card => Number(card.dataset.work));
+  const prevWork = document.getElementById('vPrev');
+  const nextWork = document.getElementById('vNext');
+  function openWork(i) {
+    clearTimeout(closeTimer);
+    cancelAnimationFrame(sceneFrame);
+    const w = WORKS[i];
+    const position = workOrder.indexOf(i);
+    for (const [button, offset] of [[prevWork, -1], [nextWork, 1]]) {
+      const target = workOrder[(position + offset + workOrder.length) % workOrder.length];
+      button.querySelector('strong').textContent = WORKS[target].title;
+      button.onclick = () => openWork(target);
+    }
+    vBody.querySelector('video')?.pause();
+    vBody.innerHTML = `<header class="v-intro"><h2 id="vTitle" tabindex="-1">${w.title}</h2>
+      <small>${w.year ? w.year + ' · ' : ''}${w.cat}</small><p>${w.desc}</p>
+      ${w.pdf ? `<a class="v-original" href="assets/works/${w.pdf}" target="_blank" rel="noopener">查看原始 PDF</a>` : ''}</header>`
+      + (w.video ? `<video src="assets/works/${w.video}" poster="assets/works/${w.poster}" controls playsinline preload="metadata"></video>` : '')
+      + w.imgs.map(([file, width, height, startsPage, sources], index) =>
+        `<figure class="v-shot ${startsPage ? 'v-page-start' : ''}"><img src="assets/works/detail/${file}" ${sources ? `srcset="${sources}" sizes="(min-width: 1200px) 1100px, (min-width: 450px) 92vw, calc(100vw - 36px)"` : ''} width="${width}" height="${height}" alt="${index === 0 ? w.title : ''}" decoding="async" loading="${index === 0 ? 'eager' : 'lazy'}"><span class="wm" aria-hidden="true">胡钰素 · 作品集</span></figure>`).join('');
+    if (viewer.hidden) lastFocus = document.activeElement;
+    viewer.hidden = false;
+    vBody.scrollTop = 0;
+    document.documentElement.style.overflow = 'hidden';     // 打开时不让背景滚动
+    viewer.classList.add('open');
+    document.getElementById('vTitle').focus({ preventScroll: true });
+  }
+  function closeWork() {
+    viewer.classList.remove('open');
+    vBody.querySelector('video')?.pause();
+    document.documentElement.style.overflow = '';
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(() => {
+      viewer.hidden = true;
+      vBody.replaceChildren();
+      sceneFrame = requestAnimationFrame(frame);
+    }, 150);
+    lastFocus?.focus({ preventScroll: true });
+  }
+  cards.addEventListener('click', e => {
+    const c = e.target.closest('[data-work]');
+    if (!c) return;
+    if (c.dataset.external) return;   // 外链作品（如亚马逊工具箱）走 target=_blank 正常跳转
+    e.preventDefault();
+    openWork(+c.dataset.work);
+  });
+  document.getElementById('vHome').addEventListener('click', () => {
+    const brand = document.querySelector('.brand');
+    lastFocus = brand;
+    closeWork();
+    scrollTo({ top: 0, behavior: 'instant' });
+    p = sp = lastSp = 0;
+  });
+  document.getElementById('vClose').addEventListener('click', closeWork);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !viewer.hidden) closeWork(); });
+
+  /* ======================= 作品图防复制 / 防保存 ======================= */
+  // 说明：浏览器无法真正阻止「截图」，这里拦的是右键另存、拖拽、长按保存、复制粘贴、Ctrl+S/U 这些常用路径
+  const isProtected = el => el && el.closest && el.closest('img, .v-shot, .v-body, .card');
+  document.addEventListener('contextmenu', e => {
+    if (!viewer.hidden || isProtected(e.target)) {
+      e.preventDefault();
+      return false;
+    }
+  }, true);
+  document.addEventListener('dragstart', e => { if (isProtected(e.target)) e.preventDefault(); }, true);
+  document.addEventListener('selectstart', e => {
+    if (!viewer.hidden && isProtected(e.target)) e.preventDefault();
+  });
+  document.addEventListener('copy', e => { if (!viewer.hidden) e.preventDefault(); });
+  addEventListener('keydown', e => {
+    if (viewer.hidden) return;
+    const k = (e.key || '').toLowerCase();
+    if ((e.metaKey || e.ctrlKey) && ['s', 'u', 'c', 'a', 'p'].includes(k)) e.preventDefault();
+  }, true);
+
+  /* ======================= 微信二维码弹窗 ======================= */
+  const qr = document.getElementById('qr');
+  const qrOpen = document.getElementById('qrOpen');
+  let qrFrom = qrOpen;
+  const closeQr = () => { qr.hidden = true; qrFrom.focus(); };
+  [qrOpen, document.getElementById('qrOpen2')].forEach(b => b.addEventListener('click', () => {
+    qrFrom = b; qr.hidden = false; document.getElementById('qrClose').focus();
+  }));
+  document.getElementById('qrClose').addEventListener('click', closeQr);
+  qr.addEventListener('click', e => { if (e.target === qr) closeQr(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !qr.hidden) closeQr(); });
+
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-to]');
+    if (!a) return;
+    e.preventDefault();
+    scrollTo({ top: SCENES[+a.dataset.to].p * maxScroll, behavior: 'smooth' });
+  });
+
+  function moveIndicator() {
+    let n = 0;
+    NAV_SCENE.forEach((s, i) => { if (s <= Math.max(active, 0)) n = i; });
+    const a = links[n];
+    links.forEach((l, i) => l.classList.toggle('on', i === n));
+    indicator.style.width = a.offsetWidth + 'px';
+    indicator.style.transform = `translateX(${a.offsetLeft}px)`;
+  }
+
+  function updateNav(t) {
+    let idx = 0;
+    SCENES.forEach((s, i) => { if (t >= s.p - 0.04) idx = i; });
+    if (idx === active) return;
+    active = idx;
+    dots.forEach((d, i) => d.classList.toggle('on', i === idx));
+    moveIndicator();
+  }
+
+  /* ======================= 主循环 ======================= */
+  addEventListener('scroll', () => { p = clamp01(scrollY / maxScroll); }, { passive: true });
+  addEventListener('resize', () => { resize(); placeCards(); });
+
+  function frame() {
+    sp = reduce ? p : sp + (p - sp) * EASE;
+    if (Math.abs(p - sp) < 0.00005) sp = p;
+    const vel = sp - lastSp; lastSp = sp;
+
+    updateHover();
+    drawHero(sp);
+    updateVideo(sp);
+    drawDust(sp, vel);
+    updateLayers(sp);
+    updateNav(sp);
+    hint.style.opacity = sp > 0.02 ? 0 : 1;
+    sceneFrame = requestAnimationFrame(frame);
+  }
+
+  resize(); placeCards();
+  p = clamp01(scrollY / maxScroll);
+  const jump = new URLSearchParams(location.search).get('p');   // 预览用：index.html?p=0.7
+  if (jump !== null) p = clamp01(+jump);
+  const fake = new URLSearchParams(location.search).get('mouse');   // 预览用：?mouse=720,450 模拟鼠标位置
+  if (fake) {
+    // 预览用：?mouse=x1,y1,x2,y2 在两点之间来回划动，模拟涂抹
+    const [x1, y1, x2 = x1, y2 = y1] = fake.split(',').map(Number), t0 = performance.now();
+    pointer = { x: x1, y: y1 };
+    setInterval(() => { const k = (Math.sin((performance.now() - t0) / 500) + 1) / 2;
+      pointer = { x: x1 + (x2 - x1) * k, y: y1 + (y2 - y1) * k }; }, 16);
+  }
+  sp = p;
+  sceneFrame = requestAnimationFrame(frame);
+  requestAnimationFrame(() => requestAnimationFrame(loadJourney));
+  document.fonts?.ready.then(() => { moveIndicator(); placeCards(); });
+})();
+</script>
+</body>
+</html>
