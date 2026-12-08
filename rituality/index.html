@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Explore the rituality skincare concept collection. Compare wholesale quantities and volume pricing, and build a product inquiry."
+      data-i18n-content="description"
+    />
+    <meta name="theme-color" content="#fcf9f8" />
+    <title data-i18n="title">rituality · Skincare, thoughtfully sourced</title>
+    <link rel="icon" type="image/png" href="./assets/rituality-logo.png" />
+    <link rel="preload" as="image" href="./assets/catalog/hero.png" />
+    <link rel="stylesheet" href="./styles.css?v=20261202-rose" />
+    <script src="./locales.js?v=20261201-range1" defer></script>
+    <script src="./collections.js?v=20261201-range1" defer></script>
+    <script src="./site.js?v=20261201-range1" defer></script>
+  </head>
+  <body>
+    <svg
+      class="icon-definitions"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <symbol id="search" viewBox="0 0 24 24">
+        <circle cx="10.8" cy="10.8" r="6.8" />
+        <path d="m16 16 4.5 4.5" />
+      </symbol>
+      <symbol id="heart" viewBox="0 0 24 24">
+        <path
+          d="M20.8 4.6a5.6 5.6 0 0 0-7.9 0l-.9.9-.9-.9a5.6 5.6 0 0 0-7.9 7.9L12 21l8.8-8.5a5.6 5.6 0 0 0 0-7.9Z"
+        />
+      </symbol>
+      <symbol id="bag" viewBox="0 0 24 24">
+        <path d="M5 7h14l1 14H4L5 7Z" />
+        <path d="M8 8V6a4 4 0 0 1 8 0v2" />
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 24 24">
+        <path d="M4 12h15m-6-6 6 6-6 6" />
+      </symbol>
+      <symbol id="chevron" viewBox="0 0 24 24">
+        <path d="m9 5 7 7-7 7" />
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24">
+        <path d="m6 6 12 12M18 6 6 18" />
+      </symbol>
+      <symbol id="plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14" />
+      </symbol>
+      <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+      <symbol id="bottle" viewBox="0 0 24 24">
+        <path d="M9 3h6v4l3 4v10H6V11l3-4V3Zm0 4h6M6 13h12" />
+      </symbol>
+      <symbol id="jar" viewBox="0 0 24 24">
+        <path d="M5 8h14v12H5V8Zm1-4h12v4H6V4Zm-1 9h14" />
+      </symbol>
+      <symbol id="drop" viewBox="0 0 24 24">
+        <path d="M12 2S5 10.2 5 15a7 7 0 0 0 14 0c0-4.8-7-13-7-13Z" />
+        <path d="M8.5 15.5a3.5 3.5 0 0 0 3.5 3" />
+      </symbol>
+      <symbol id="box" viewBox="0 0 24 24">
+        <path
+          d="m12 2 9 5-9 5-9-5 9-5Zm-9 5v10l9 5 9-5V7M12 12v10M7 4.8l10 5.5"
+        />
+      </symbol>
+      <symbol id="download" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
+      </symbol>
+      <symbol id="globe" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <ellipse cx="12" cy="12" rx="4" ry="9" />
+        <path d="M3 12h18" />
+      </symbol>
+      <symbol id="filter" viewBox="0 0 24 24">
+        <path d="M4 7h16M4 17h16M8 4v6m8 4v6" />
+      </symbol>
+    </svg>
+    <a class="skip-link" href="#catalog" data-i18n="skip">Skip to products</a>
+    <div class="utility-bar">
+      <div class="container utility-inner">
+        <span data-i18n="utilityIntro"
+          >Thoughtful skincare. A collection for your business.</span
+        >
+        <div>
+          <a href="#wholesale" data-i18n="guide">Wholesale guide</a>
+          <label class="utility-currency">
+            <svg class="icon" aria-hidden="true"><use href="#globe" /></svg>
+            <span class="sr-only" data-i18n="language">Site language</span>
+            <select id="site-language">
+              <option value="en" lang="en">English · USD</option>
+              <option value="zh-CN" lang="zh-CN">简体中文 · USD</option>
+              <option value="es" lang="es">Español · USD</option>
+              <option value="fr" lang="fr">Français · USD</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </div>
+    <header class="site-header">
+      <div class="container header-main">
+        <a
+          class="brand"
+          href="#home"
+          aria-label="rituality home"
+          data-i18n-aria-label="home"
+          ><img
+            src="./assets/rituality-logo.png"
+            alt="rituality"
+            width="140"
+            height="40"
+        /></a>
+        <form class="search-form" role="search" id="search-form">
+          <label class="sr-only" for="search-input" data-i18n="searchLabel"
+            >Search skincare products</label
+          >
+          <svg class="icon"><use href="#search" /></svg>
+          <input
+            id="search-input"
+            name="search"
+            type="search"
+            placeholder="Find your next skincare essential"
+            data-i18n-placeholder="searchHint"
+            autocomplete="off"
+          />
+          <button type="submit" data-i18n="search">Search</button>
+        </form>
+        <div class="header-actions">
+          <button
+            class="saved-button"
+            id="saved-button"
+            type="button"
+            aria-pressed="false"
+          >
+            <svg class="icon"><use href="#heart" /></svg
+            ><span data-i18n="saved">Saved</span
+            ><span class="saved-count" id="saved-count">0</span>
+          </button>
+          <button class="inquiry-button" data-open-inquiry type="button">
+            <svg class="icon"><use href="#bag" /></svg
+            ><span data-i18n="inquiry">Inquiry list</span
+            ><span class="count" id="inquiry-count">0</span>
+          </button>
+        </div>
+      </div>
+      <nav
+        class="container main-nav"
+        aria-label="Main navigation"
+        data-i18n-aria-label="mainNav"
+      >
+        <a class="nav-all" href="#catalog" data-category="all"
+          ><svg class="icon"><use href="#filter" /></svg>
+          <span data-i18n="shopAll">Shop all skincare</span></a
+        >
+        <a href="#catalog" data-category="serum" data-i18n="serum">Serums</a>
+        <a href="#catalog" data-category="moisturizer" data-i18n="moisturizer"
+          >Moisturizers</a
+        >
+        <a href="#catalog" data-category="cleanser" data-i18n="cleanser"
+          >Cleansers</a
+        >
+        <a href="#catalog" data-category="toner" data-i18n="toner">Toners</a>
+        <a href="#catalog" data-category="sets" data-i18n="sets">Ritual sets</a>
+        <a class="nav-wholesale" href="#wholesale"
+          ><span data-i18n="sourcingLink">Sourcing made simple</span>
+          <svg class="icon"><use href="#arrow" /></svg
+        ></a>
+      </nav>
+    </header>
+    <main id="home">
+      <div class="container">
+        <div class="hero-layout">
+          <aside
+            class="category-panel"
+            aria-label="Shop by category"
+            data-i18n-aria-label="categoryNav"
+          >
+            <h2 data-i18n="discover">Discover skincare</h2>
+            <a href="#catalog" data-category="all"
+              ><svg class="icon"><use href="#box" /></svg>
+              <span data-i18n="all">All products</span>
+              <svg class="icon chevron"><use href="#chevron" /></svg
+            ></a>
+            <a href="#catalog" data-category="serum"
+              ><svg class="icon"><use href="#drop" /></svg>
+              <span data-i18n="oils">Serums &amp; oils</span>
+              <svg class="icon chevron"><use href="#chevron" /></svg
+            ></a>
+            <a href="#catalog" data-category="moisturizer"
+              ><svg class="icon"><use href="#jar" /></svg>
+              <span data-i18n="moisturizer">Moisturizers</span>
+              <svg class="icon chevron"><use href="#chevron" /></svg
+            ></a>
+            <a href="#catalog" data-category="cleanser"
+              ><svg class="icon"><use href="#bottle" /></svg>
+              <span data-i18n="cleanser">Cleansers</span>
+              <svg class="icon chevron"><use href="#chevron" /></svg
+            ></a>
+            <a href="#catalog" data-category="toner"
+              ><svg class="icon"><use href="#bottle" /></svg>
+              <span data-i18n="mists">Toners &amp; mists</span>
+              <svg class="icon chevron"><use href="#chevron" /></svg
+            ></a>
+            <a href="#catalog" data-category="sets"
+              ><svg class="icon"><use href="#box" /></svg>
+              <span data-i18n="sets">Ritual sets</span>
+              <svg class="icon chevron"><use href="#chevron" /></svg
+            ></a>
+            <div class="category-note">
+              <span data-i18n="shortlist">Start with a shortlist.</span>
+              <p data-i18n="shortlistCopy">
+                Find the right mix for your next collection.
+              </p>
+            </div>
+          </aside>
+          <section class="hero" aria-labelledby="hero-heading">
+            <img
+              class="hero-image"
+              src="./assets/catalog/hero.png"
+              alt="rituality serum, cleanser, toner and cream in soft peach and ivory packaging"
+              data-i18n-alt="heroAlt"
+              width="1536"
+              height="1024"
+              fetchpriority="high"
+            />
+            <div class="hero-copy">
+              <p class="eyebrow" data-i18n="heroBrow">
+                The rituality collection
+              </p>
+              <h1 id="hero-heading">
+                <span data-i18n="heroFirst">Good skincare.</span><br /><span
+                  data-i18n="heroSecond"
+                  >Better business.</span
+                >
+              </h1>
+              <p data-i18n="heroCopy">
+                Everyday essentials for a thoughtfully curated skincare
+                collection. Explore, compare, and make them yours.
+              </p>
+              <a class="button button-dark" href="#catalog"
+                ><span data-i18n="heroAction">Explore the collection</span>
+                <svg class="icon"><use href="#arrow" /></svg
+              ></a>
+            </div>
+          </section>
+        </div>
+        <section
+          class="sourcing-strip"
+          aria-label="Wholesale tools"
+          data-i18n-aria-label="tools"
+        >
+          <div>
+            <svg class="icon"><use href="#box" /></svg>
+            <div>
+              <strong data-i18n="startingQty"
+                >Find your starting quantity</strong
+              ><span data-i18n="startingQtyCopy"
+                >MOQ shown on every product</span
+              >
+            </div>
+          </div>
+          <div>
+            <svg class="icon"><use href="#filter" /></svg>
+            <div>
+              <strong data-i18n="comparePrice">Compare volume pricing</strong
+              ><span data-i18n="compareCopy"
+                >See price breaks before you inquire</span
+              >
+            </div>
+          </div>
+          <div>
+            <svg class="icon"><use href="#bag" /></svg>
+            <div>
+              <strong data-i18n="keepTogether">Keep it all in one place</strong
+              ><span data-i18n="keepCopy">Build and download your inquiry</span>
+            </div>
+          </div>
+        </section>
+        <section
+          class="catalog-section"
+          id="catalog"
+          aria-labelledby="catalog-heading"
+        >
+          <div class="section-heading">
+            <div>
+              <h2 id="catalog-heading" data-i18n="catalogTitle">
+                Your next everyday essentials.
+              </h2>
+              <p data-i18n="catalogCopy">
+                Discover the collection, one good ritual at a time.
+              </p>
+            </div>
+            <span class="catalog-note" data-i18n="catalogNote"
+              >Concept catalog · Indicative USD pricing</span
+            >
+          </div>
+          <div class="catalog-tools">
+            <div
+              class="category-tabs"
+              role="group"
+              aria-label="Filter product category"
+              data-i18n-aria-label="filterCategory"
+            >
+              <button
+                class="active"
+                data-filter="all"
+                aria-pressed="true"
+                data-i18n="all"
+              >
+                All products
+              </button>
+              <button
+                data-filter="serum"
+                aria-pressed="false"
+                data-i18n="serum"
+              >
+                Serums
+              </button>
+              <button
+                data-filter="moisturizer"
+                aria-pressed="false"
+                data-i18n="moisturizer"
+              >
+                Moisturizers
+              </button>
+              <button
+                data-filter="cleanser"
+                aria-pressed="false"
+                data-i18n="cleanser"
+              >
+                Cleansers
+              </button>
+              <button
+                data-filter="toner"
+                aria-pressed="false"
+                data-i18n="toner"
+              >
+                Toners
+              </button>
+              <button data-filter="sets" aria-pressed="false" data-i18n="sets">
+                Ritual sets
+              </button>
+            </div>
+            <label class="sort-control"
+              ><span class="sr-only" data-i18n="sort">Sort products</span
+              ><select id="sort-select">
+                <option value="featured" data-i18n="featured">Featured</option>
+                <option value="price-low" data-i18n="priceAsc">
+                  Price, low to high
+                </option>
+                <option value="price-high" data-i18n="priceDesc">
+                  Price, high to low
+                </option>
+                <option value="moq" data-i18n="lowestMoq">Lowest MOQ</option>
+              </select></label
+            >
+          </div>
+          <div class="results-bar">
+            <p id="results-count" role="status" aria-live="polite">
+              180 products
+            </p>
+            <div>
+              <label class="moq-filter"
+                ><input id="small-moq" type="checkbox" />
+                <span data-i18n="smallMoq">MOQ up to 100 units</span></label
+              ><button
+                class="text-button"
+                id="clear-filters"
+                hidden
+                data-i18n="clear"
+              >
+                Clear filters
+              </button>
+            </div>
+          </div>
+          <div class="product-grid" id="product-grid"></div>
+          <button
+            class="button button-outline more-products"
+            id="more-products"
+            type="button"
+            aria-controls="product-grid"
+            hidden
+          ></button>
+          <div class="empty-state" id="empty-state" hidden>
+            <svg class="icon"><use href="#search" /></svg>
+            <h3 data-i18n="emptyResults">No products found</h3>
+            <p data-i18n="emptyHint">
+              Try another keyword or explore the full collection.
+            </p>
+            <button
+              class="button button-dark"
+              id="reset-search"
+              data-i18n="viewAll"
+            >
+              View all products
+            </button>
+          </div>
+          <noscript
+            ><p>
+              Please enable JavaScript to explore the interactive product
+              catalog.
+            </p></noscript
+          >
+        </section>
+        <section
+          class="collection-feature"
+          id="collections"
+          aria-labelledby="collection-heading"
+        >
+          <div class="collection-image">
+            <img
+              src="./assets/catalog/collection.png"
+              alt="A curated rituality skincare collection with gift packaging and linen"
+              data-i18n-alt="collectionAlt"
+              width="1200"
+              height="900"
+              loading="lazy"
+            />
+          </div>
+          <div class="collection-copy">
+            <p class="eyebrow" data-i18n="betterTogether">Better together</p>
+            <h2 id="collection-heading">
+              <span data-i18n="ritualFirst">A whole ritual.</span><br /><span
+                data-i18n="ritualSecond"
+                >Ready to discover.</span
+              >
+            </h2>
+            <p data-i18n="ritualCopy">
+              Build a cohesive shelf with complementary essentials, from the
+              first cleanse to the finishing touch.
+            </p>
+            <a
+              class="button button-outline"
+              href="#catalog"
+              data-category="sets"
+              ><span data-i18n="discoverSets">Discover ritual sets</span>
+              <svg class="icon"><use href="#arrow" /></svg
+            ></a>
+          </div>
+        </section>
+        <section
+          class="wholesale-section"
+          id="wholesale"
+          aria-labelledby="wholesale-heading"
+        >
+          <div class="section-heading">
+            <div>
+              <h2 id="wholesale-heading" data-i18n="guideTitle">
+                From discovery to your shortlist.
+              </h2>
+              <p data-i18n="guideCopy">
+                A clear starting point for your next sourcing conversation.
+              </p>
+            </div>
+          </div>
+          <div class="steps-grid">
+            <article>
+              <svg class="icon"><use href="#search" /></svg>
+              <h3 data-i18n="explore">Explore the range</h3>
+              <p data-i18n="exploreCopy">
+                Search by product, browse categories, and save the essentials
+                that fit your collection.
+              </p>
+            </article>
+            <article>
+              <svg class="icon"><use href="#box" /></svg>
+              <h3 data-i18n="chooseQty">Choose your quantities</h3>
+              <p data-i18n="chooseCopy">
+                Compare minimum quantities and price breaks in each product’s
+                details.
+              </p>
+            </article>
+            <article>
+              <svg class="icon"><use href="#download" /></svg>
+              <h3 data-i18n="prepare">Prepare your inquiry</h3>
+              <p data-i18n="prepareCopy">
+                Add products to your list and download a request with quantities
+                and sourcing notes.
+              </p>
+            </article>
+          </div>
+        </section>
+        <section class="faq-section" id="faq" aria-labelledby="faq-heading">
+          <h2 id="faq-heading" data-i18n="faq">A few things to know.</h2>
+          <div class="faq-list">
+            <details>
+              <summary data-i18n="faq1">
+                How does minimum order quantity work?
+              </summary>
+              <p data-i18n="faq1a">
+                Each product has a minimum order quantity (MOQ). Start with that
+                amount, then adjust your quantity in the inquiry list. The
+                displayed unit price updates when you reach the next price tier.
+              </p>
+            </details>
+            <details>
+              <summary data-i18n="faq2">
+                Can I request samples or custom packaging?
+              </summary>
+              <p data-i18n="faq2a">
+                Add your sample or packaging requirements in the inquiry notes.
+                Availability, costs, artwork requirements and production timing
+                need confirmation with the supplier.
+              </p>
+            </details>
+            <details>
+              <summary data-i18n="faq3">
+                What happens when I download my inquiry?
+              </summary>
+              <p data-i18n="faq3a">
+                A text file is saved to your device with your selected products,
+                quantities, reference prices and notes. You can share it with
+                your chosen supplier. Your list is saved in this browser.
+              </p>
+            </details>
+            <details>
+              <summary data-i18n="faq4">
+                Are these products available to order?
+              </summary>
+              <p data-i18n="faq4a">
+                This is a design concept. Product imagery, specifications, MOQs
+                and prices illustrate the wholesale experience. Commercial
+                availability and final terms require confirmation.
+              </p>
+            </details>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer class="site-footer">
+      <div class="container footer-main">
+        <div>
+          <a class="brand" href="#home"
+            ><img
+              src="./assets/rituality-logo.png"
+              alt="rituality"
+              width="140"
+              height="40"
+          /></a>
+          <p>
+            <span data-i18n="footerFirst">Thoughtful skincare.</span><br /><span
+              data-i18n="footerSecond"
+              >Everyday rituals, beautifully considered.</span
+            >
+          </p>
+        </div>
+        <nav aria-label="Footer navigation" data-i18n-aria-label="footerNav">
+          <a href="#catalog" data-i18n="collection">The collection</a
+          ><a href="#catalog" data-category="sets" data-i18n="sets"
+            >Ritual sets</a
+          ><a href="#wholesale" data-i18n="guide">Wholesale guide</a
+          ><a href="#faq" data-i18n="sourcingQuestions">Sourcing questions</a
+          ><button class="text-button" data-open-inquiry data-i18n="myList">
+            My inquiry list
+          </button>
+        </nav>
+        <div class="footer-note">
+          <span data-i18n="footerBrow">A considered beginning.</span>
+          <p>
+            <span data-i18n="footerDiscover">Discover the products.</span
+            ><br /><span data-i18n="footerStart">Start the conversation.</span>
+          </p>
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <span data-i18n="copyright">© 2026 rituality · Skincare concept</span>
+        <p data-i18n="footerNote">
+          Illustrative products and prices. Inquiry lists are stored locally on
+          your device.
+        </p>
+      </div>
+    </footer>
+    <dialog
+      class="product-dialog"
+      id="product-dialog"
+      aria-labelledby="product-dialog-title"
+    >
+      <button
+        class="icon-button dialog-close"
+        data-close-dialog
+        aria-label="Close product details"
+        data-i18n-aria-label="closeProduct"
+      >
+        <svg class="icon"><use href="#close" /></svg>
+      </button>
+      <div id="product-dialog-content"></div>
+    </dialog>
+    <dialog
+      class="inquiry-dialog"
+      id="inquiry-dialog"
+      aria-labelledby="inquiry-title"
+    >
+      <div class="inquiry-heading">
+        <div>
+          <p class="eyebrow" data-i18n="yourList">Your sourcing shortlist</p>
+          <h2 id="inquiry-title" data-i18n="inquiry">Inquiry list</h2>
+        </div>
+        <button
+          class="icon-button"
+          data-close-dialog
+          aria-label="Close inquiry list"
+          data-i18n-aria-label="closeInquiry"
+        >
+          <svg class="icon"><use href="#close" /></svg>
+        </button>
+      </div>
+      <div class="inquiry-body">
+        <div id="inquiry-items"></div>
+        <div id="inquiry-summary"></div>
+        <form id="inquiry-form">
+          <div class="form-row">
+            <label
+              ><span data-i18n="yourName">Your name</span
+              ><input
+                name="name"
+                autocomplete="name"
+                maxlength="100"
+                placeholder="e.g. Alex"
+                data-i18n-placeholder="nameHint"
+                required /></label
+            ><label
+              ><span data-i18n="email">Business email</span
+              ><input
+                name="email"
+                type="email"
+                autocomplete="email"
+                maxlength="254"
+                placeholder="you@company.com"
+                required
+            /></label>
+          </div>
+          <label
+            ><span data-i18n="company">Company</span>
+            <span class="optional" data-i18n="optional">(optional)</span
+            ><input
+              name="company"
+              autocomplete="organization"
+              maxlength="150"
+              placeholder="Company or store name"
+              data-i18n-placeholder="companyHint"
+          /></label>
+          <label
+            ><span data-i18n="notes">Sourcing notes</span>
+            <span class="optional" data-i18n="optional">(optional)</span
+            ><textarea
+              name="notes"
+              rows="3"
+              maxlength="2000"
+              placeholder="Tell us about samples, packaging or your target market"
+              data-i18n-placeholder="notesHint"
+            ></textarea>
+          </label>
+          <p class="form-note" data-i18n="downloadHint">
+            Download your request to share with a supplier. Contact details stay
+            in the file on your device.
+          </p>
+          <button class="button button-dark download-button" type="submit">
+            <svg class="icon"><use href="#download" /></svg>
+            <span data-i18n="download">Download inquiry</span>
+          </button>
+          <p
+            id="inquiry-form-status"
+            class="form-status"
+            role="status"
+            aria-live="polite"
+          ></p>
+        </form>
+      </div>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
