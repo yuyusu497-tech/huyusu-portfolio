@@ -85,7 +85,10 @@
   .orb svg { width: 18px; height: 18px; }
 
   /* 02 侧脸字幕 */
-  .caption { left: clamp(16px, 6vw, 96px); top: 50%; translate: 0 -50%; max-width: min(720px, 82vw); }
+  .caption {
+    left: clamp(16px, 6vw, 96px); top: 96px; bottom: 16px; margin-block: auto;
+    max-width: min(720px, 82vw); height: fit-content; max-height: calc(100dvh - 112px); overflow-y: auto;
+  }
   .caption h2 { font-size: clamp(32px, 3.2vw, 50px) !important; line-height: 1.18 !important; }
   .caption p { max-width: 33em; }
   .caption h2 span { white-space: nowrap; }
@@ -329,7 +332,7 @@
     .stats div { display: grid; grid-template-columns: 5.2em 1fr; align-items: baseline; column-gap: 12px; }
     .stats dt { font-size: 22px; }
     .stats dt small { display: block; margin: 4px 0 0; font-size: 11px; color: var(--muted); }
-    .caption { left: 16px; right: 16px; top: calc(50% + 40px); max-width: none; max-height: calc(100dvh - 112px); overflow-y: auto; }
+    .caption { left: 16px; right: 16px; max-width: none; }
     .intro { width: 100%; }
     .intro h2 { font-size: 28px; }
     .intro .lead { margin: 18px 0 10px; padding-top: 16px; font-size: 17px; }
@@ -397,7 +400,7 @@
       <p class="lead">从需求到上线，独立负责产品设计。</p>
       <p><strong>从业务梳理、交互流程到视觉落地，覆盖企业服务、金融、电商及大屏数据可视化等场景。</strong>搭建设计规范与组件体系，兼顾视觉表现、信息层级与多端一致；与产品、前端协作，推动方案还原上线。</p>
       <p>兼任产品经理的经历，让我在做设计时能兼顾业务目标和用户需求，针对用户遇到的问题优化产品功能与使用流程，并与运营团队一起设计用户引导。</p>
-      <p>我会用 AI 辅助构思方案、设计动效和制作可交互原型。通过原型，我可以在开发前验证关键流程，尽早发现问题并调整方案。我也会编写自动化脚本，减少重复的手动操作。</p>
+      <p>我用 AI 辅助构思方案、设计动效和制作可交互原型。通过原型，我可以在开发前验证关键流程，尽早发现问题并调整方案。同时用AI制作FIGMA自动化脚本，一键替换界面图片、文案等，减少重复的手动操作，还可制作Figma自动走查脚本，检查文案有无错位，核对需求有无错误。</p>
       <p class="edu">北京理工大学珠海学院 · 工艺美术设计 · 本科</p>
     </div>
   </section>
