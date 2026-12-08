@@ -1,0 +1,23 @@
+[Unit]
+Description=GitHub main auto-deploy for the Suki portfolio
+After=network-online.target systemd-tmpfiles-setup.service caddy.service
+Wants=network-online.target
+
+[Service]
+User=suki-portfolio-deploy
+Group=suki-portfolio-deploy
+ExecStart=/usr/bin/python3 /usr/local/libexec/suki-portfolio-autodeploy.py
+Environment=GIT_TERMINAL_PROMPT=0
+StateDirectory=suki-portfolio-autodeploy
+LoadCredential=github_hook_secret:/etc/suki-portfolio-autodeploy/github_hook_secret
+ReadWritePaths=/srv/suki-portfolio /run/lock/suki-portfolio-deploy.lock
+UMask=0022
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

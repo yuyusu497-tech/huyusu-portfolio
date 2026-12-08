@@ -1,0 +1,5 @@
+@portfolioGithubPush {
+	method POST
+	path /_deploy/github/portfolio
+}
+reverse_proxy @portfolioGithubPush 127.0.0.1:8416
